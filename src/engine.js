@@ -106,7 +106,7 @@
     rentalFreightFrom: 200000, rentalLabor: 200000,
     consultOptions: [
       { id: 'liquor', name: '주류', note: '와인 · 샴페인 · 맥주' },
-      { id: 'balloon', name: '벌룬 연출', note: '300,000원부터' },
+      { id: 'balloon', name: '벌룬 연출', note: '500,000원부터' },
       { id: 'photozone', name: '포토존', note: '현수막 · 플라워 데코' },
       { id: 'chef', name: '쉐프 출장', note: '바비큐 · 하몽 카빙 등' },
       { id: 'dj', name: 'DJ · 음향', note: '장비 렌탈 포함' }
