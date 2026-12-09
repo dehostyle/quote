@@ -142,9 +142,36 @@ var TPL = {
     }
   },
   quote: { name: '견적 안내', ready: false },
-  pay: { name: '결제 안내', ready: false }
+  pay: {
+    name: '결제 안내', ready: true,
+    fields: [['date', '행사일', 'date', '', '비우면 ○월 ○일'], ['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택']],
+    need: function(v){ return ''; },
+    subject: function(v){ return '[드호] 결제 · 계약 안내드립니다' + (v.date ? ' (' + dateShort(v.date) + ' 행사)' : ''); },
+    html: function(v){
+      var url = SITE + 'pay/', d = dateKo(v.date) || '○월 ○일';
+      return shell('결제 · 계약 안내', '행사 진행을 위한 결제와 계약 절차',
+        para(hello(v), '34px 40px 14px')+
+        para('드호를 선택해 주셔서 감사합니다. <b>'+esc(d)+'</b> 행사 진행을 위한 결제와 계약 절차를 안내드립니다.')+
+        para('아래 버튼을 눌러 입금 계좌와 서류를 확인하시고, 결제 방식을 알려 주시기 바랍니다.', '0 40px 6px')+
+        button('결제 · 계약 안내 확인하기', url, '화면에서 입금 계좌를 확인하고 결제 방식을 선택하시면 됩니다.<br>보내 주신 내용은 담당자가 확인한 뒤 다시 안내드리겠습니다.')+
+        section('화면에서 확인하실 수 있습니다', ['입금 계좌 <span style="color:#6E685E;">(계좌번호를 눌러 바로 복사하실 수 있습니다.)</span>', '드호 사업자등록증, 통장사본', '계약서 양식 <span style="color:#6E685E;">(워드 파일로 내려받으실 수 있습니다.)</span>'])+
+        section('알려 주실 내용', ['결제 방식 <span style="color:#6E685E;">(세금계산서 발행 · 카드 결제 · 계약서 작성)</span>', '세금계산서를 받으실 경우: 귀사 사업자등록증, 계산서 받을 메일, 발행 희망일'])+
+        section('참고해 주세요', ['결제는 100% 선입금을 원칙으로 합니다. 100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.', '작성하신 계약서는 deho@dehostyle.co.kr 또는 팩스 02-546-4415로 보내 주시면 됩니다.'])+
+        linkLine(url)+
+        para('행사가 매끄럽게 진행되도록 세심하게 준비하겠습니다.<br>궁금하신 점은 02-3416-0069로 편하게 연락 주세요.', '24px 40px 34px'));
+    },
+    text: function(v){
+      var url = SITE + 'pay/', d = dateKo(v.date) || '○월 ○일';
+      return (v.to ? v.to + '님, 안녕하세요.\n드호입니다.' : '안녕하세요.\n드호입니다.') + '\n\n드호를 선택해 주셔서 감사합니다. ' + d + ' 행사 진행을 위한 결제와 계약 절차를 안내드립니다.\n아래 주소에서 입금 계좌와 서류를 확인하시고, 결제 방식을 알려 주시기 바랍니다.\n\n결제 · 계약 안내 확인하기: ' + url +
+        '\n\n■ 화면에서 확인하실 수 있습니다\n· 입금 계좌 (계좌번호를 눌러 바로 복사하실 수 있습니다.)\n· 드호 사업자등록증, 통장사본\n· 계약서 양식 (워드 파일로 내려받으실 수 있습니다.)' +
+        '\n\n■ 알려 주실 내용\n· 결제 방식 (세금계산서 발행 · 카드 결제 · 계약서 작성)\n· 세금계산서를 받으실 경우: 귀사 사업자등록증, 계산서 받을 메일, 발행 희망일' +
+        '\n\n■ 참고해 주세요\n· 결제는 100% 선입금을 원칙으로 합니다. 100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.\n· 작성하신 계약서는 deho@dehostyle.co.kr 또는 팩스 02-546-4415로 보내 주시면 됩니다.' +
+        '\n\n행사가 매끄럽게 진행되도록 세심하게 준비하겠습니다.\n궁금하신 점은 02-3416-0069로 편하게 연락 주세요.\n\n주식회사 드호 · 02-3416-0069 · deho@dehostyle.co.kr · www.dehostyle.com';
+    }
+  }
 };
 var ORDER = ['quote', 'pay', 'check'], cur = 'check', V = {};
+(function(){ var h = (location.hash || '').replace('#', ''); if (TPL[h] && TPL[h].ready) cur = h; })();
 function $(s){ return document.querySelector(s); }
 function vals(){ var o = {}; (TPL[cur].fields || []).forEach(function(f){ o[f[0]] = (V[f[0]] || '').trim(); }); return o; }
 function render(){
@@ -169,7 +196,7 @@ function copyRich(html, text){
 document.addEventListener('input', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-f'); if (!k) return; V[k] = e.target.value; render(); say(''); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-k')) { cur = b.getAttribute('data-k'); build(); say(''); return; }
+  if (b.hasAttribute('data-k')) { cur = b.getAttribute('data-k'); try { history.replaceState(null, '', '#' + cur); } catch (e) {} build(); say(''); return; }
   var t = TPL[cur], v = vals();
   if (b.id === 'copy-body') {
     var need = t.need(v); if (need) { say(need, true); var f = $('[data-f]'); if (f) f.focus(); return; }
