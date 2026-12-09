@@ -194,8 +194,8 @@ def apply(out, rep):
     out = rep(out, "  $('#pane-s').innerHTML = s +\n",
               "  if (LIVE && !o.staff) { $('#pane-s').innerHTML = ''; return; }\n"
               "  var lk = o.staff ? '<div class=\"ps-sec\"><div class=\"flag-h\"><b>고객에게 보낼 링크</b><span>모든 고객에게 같은 주소</span></div>'+\n"
-              "    '<div class=\"lk\"><div><small>결제 · 계약 (Step 2)</small><b id=\"lk-pay\">'+esc(SITE+'#step2')+'</b></div><button type=\"button\" class=\"btn-ghost\" data-copy=\"lk-pay\">주소 복사</button></div>'+\n"
-              "    '<div class=\"lk\"><div><small>예약 확정 후 체크사항 (Step 3)</small><b id=\"lk-check\">'+esc(SITE+'#step3')+'</b></div><button type=\"button\" class=\"btn-ghost\" data-copy=\"lk-check\">주소 복사</button></div>'+\n"
+              "    '<div class=\"lk\"><div><small>결제 · 계약 (Step 2)</small><b id=\"lk-pay\">'+esc(SITE+'pay/')+'</b></div><button type=\"button\" class=\"btn-ghost\" data-copy=\"lk-pay\">주소 복사</button></div>'+\n"
+              "    '<div class=\"lk\"><div><small>예약 확정 후 체크사항 (Step 3)</small><b id=\"lk-check\">'+esc(SITE+'check/')+'</b></div><button type=\"button\" class=\"btn-ghost\" data-copy=\"lk-check\">주소 복사</button></div>'+\n"
               "    '<p class=\"note\" id=\"lk-msg\" role=\"status\" style=\"margin:10px 0 0\"></p></div>' : '';\n"
               "  $('#pane-s').innerHTML = s +\n")
     out = rep(out, "$('#paper').outerHTML.replace(' id=\"paper\"', '') + '</div>' +\n", "$('#paper').outerHTML.replace(' id=\"paper\"', '') + '</div>' + lk +\n")

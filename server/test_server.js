@@ -40,7 +40,7 @@ const U = unpack(pl[1]);
 ok('1 link data', U.pkg === 'fingerB' && U.people === 80 && U.date === '2027-01-23' && U.company === '테스트상사' && U.x.n === r.no && U.x.t === E.total && U.x.d === '2026-12-09' && !('agree' in U) && !('today' in U), JSON.stringify(U));
 ok('1 link recalculates to same total', calc(Object.assign({}, base, U, { today: U.x.d })).total === E.total);
 ok('1 link length', pl[1].length < 1200, pl[1].length);
-ok('1 fixed step links', sm.html.includes(SITE + '#step2') && sm.html.includes(SITE + '#step3'));
+ok('1 fixed step links', sm.html.includes(SITE + 'pay/') && sm.html.includes(SITE + 'check/') && !sm.html.includes('#step2') && !sm.html.includes('#step3'));
 console.log('link length', pl[1].length, '| staff', sl[1].length);
 
 // 2. 화면 계산과 다르면 서버 계산을 쓰고 드호에 알림
