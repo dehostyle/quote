@@ -30,6 +30,7 @@ live=live.replace('<title>드호 케이터링 통합 견적</title>', og)
 os.makedirs('site', exist_ok=True)
 io.open('site/index.html','w',encoding='utf-8').write(live)
 for f in ('xlq.js','contract.js'): shutil.copy(f, 'site/'+f)
+shutil.copy('vendor/jszip.min.js', 'site/jszip.min.js')   # 엑셀 후처리용(같은 주소에서 불러와 외부 장애 영향 없음)
 stale=[f for f in os.listdir('img') if f.startswith('contract') or not f.endswith(('.jpg','.webp'))]
 assert not stale and len(os.listdir('img'))==103 and len([f for f in os.listdir('img') if f.startswith('og-')])==3, ('img 폴더에 게시하면 안 되는 파일이 있습니다', stale, len(os.listdir('img')))
 if os.path.isdir('site/img'): shutil.rmtree('site/img')

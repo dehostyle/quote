@@ -11,7 +11,7 @@
   var INK = 'FF1B1A18', MUTE = 'FF6F6A62', LINE = 'FFD9D2C3', GOLD = 'FF8A6D36', TINT = 'FFF8F4EC', FAINT = 'FFB9B2A5';
   var CHAR = 'FF1A1917', CREAM = 'FFF3ECDF', GOLDL = 'FFC9A96A';   /* 상단 띠 · 표 머리 · 합계 띠: 검정 바탕에 골드·크림 글자 */
   var KO = '맑은 고딕', EN = 'Georgia', EMU = 9525;
-  var COLS = { A: 1.4, B: 10, C: 33, D: 8.5, E: 12, F: 14, G: 1.4, H: 10, I: 27, J: 1.4 }, LET = 'ABCDEFGHIJ';
+  var COLS = { A: 1.4, B: 10, C: 38, D: 7.5, E: 10.5, F: 11.5, G: 1.4, H: 10, I: 27, J: 1.4 }, LET = 'ABCDEFGHIJ';
   function px(c) { return Math.floor(COLS[c] * 7 + 5); }
   function units(s) { var n = 0; s = String(s); for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) >= 0x1100 ? 2 : 1; return n; }
   function nlines(s, cap) { if (!s) return 1; cap = Math.floor(cap * 0.9);   /* 글자가 커진 만큼 한 줄에 들어가는 글자 수를 줄여 계산 */ return String(s).split('\n').reduce(function (a, seg) { return a + Math.max(1, Math.ceil(units(seg) / cap)); }, 0); }
@@ -28,6 +28,35 @@
 
   /* data: 접수 데이터(견적 상태 + 계산 결과)
      getImage(name, w, h, opt) → Promise<base64 JPEG | null>   opt.mode: cover | contain | tile(사진 + 메뉴명) */
+  /* ExcelJS는 모든 그림에 같은 creationId를 넣는다. 엑셀(특히 웹·모바일)은 이것을 같은 그림으로 보고 하나만 표시하므로
+     그림마다 고유 번호로 바꾼다. 압축 파일 안의 빈 폴더 항목도 지운다(일부 뷰어 호환). */
+  var XLQ_BASE = (function () { try { var c = document.currentScript && document.currentScript.src; return c ? c.replace(/[^\/]*$/, '') : ''; } catch (e) { return ''; } })();
+  function loadJSZip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = XLQ_BASE + 'jszip.min.js';
+      s.onload = function () { window.JSZip ? ok(window.JSZip) : no(new Error('jszip')); }; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  function fixZip(buf) {
+    return fixZip0(buf).catch(function () { return buf; });
+  }
+  function fixZip0(buf) {
+    return loadJSZip().then(function (JSZip) { return JSZip.loadAsync(buf); }).then(function (z) {
+      Object.keys(z.files).forEach(function (n) { if (z.files[n].dir) delete z.files[n]; });
+      var names = Object.keys(z.files).filter(function (n) { return /^xl\/drawings\/drawing\d+\.xml$/.test(n); });
+      return Promise.all(names.map(function (n, di) {
+        return z.file(n).async('string').then(function (x) {
+          var k = 0;
+          x = x.replace(/(creationId[^>]*\sid=")\{[0-9A-Fa-f-]+\}"/g, function (m, pre) {
+            k++; var h = ('000000000000' + (di * 4096 + k).toString(16).toUpperCase()).slice(-12);
+            return pre + '{0DE40000-0008-0000-0000-' + h + '}"';
+          });
+          z.file(n, x, { createFolders: false });
+        });
+      })).then(function () { Object.keys(z.files).forEach(function (n) { if (z.files[n].dir) delete z.files[n]; }); return z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); });
+    });
+  }
   function build(ExcelJS, data, getImage) {
     var S = data.state, C = data.check || {}, R = data.result, pkg = data.pkg, meta = R.meta || {}, PR = data.price || {}, lab = data.labels || {};
     var wb = new ExcelJS.Workbook(); wb.creator = 'DEHO STYLE'; wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
@@ -334,6 +363,8 @@
     w2.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
 
     var info = { sumH: Math.round(sumH), sumAfter: Math.round(sumAfter), first: first, last: last, rows: rows.length, supply: 'F' + supply, vat: 'F' + vat, total: 'E' + total, lastRow: lastRow, page1End: page1End, calc: { supply: supplyV, vat: vatV, total: supplyV + vatV }, expect: { supply: R.supply, vat: R.vat, total: R.total } };
+    var rawWrite = wb.xlsx.writeBuffer.bind(wb.xlsx);
+    wb.xlsx.writeBuffer = function (opt) { return rawWrite(opt).then(fixZip); };
     return Promise.all(images.map(function (im) {
       return Promise.resolve(getImage ? getImage(im.name, im.w * 2, im.h * 2, im.opt) : null).then(function (b64) {
         if (!b64) return; var id = wb.addImage({ base64: b64, extension: 'jpeg' });
