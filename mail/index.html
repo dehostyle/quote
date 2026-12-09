@@ -173,25 +173,32 @@ var TPL = {
     }
   },
   quote: {
-    name: '견적 안내', ready: true,
-    fields: [['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택'], ['from', '보내는 분', 'text', '예: 이수지 디렉터', '선택'], ['files', '첨부 파일', 'text', '예: 견적서, 케이터링 안내서', '비우면 ○○○'], ['pick', '드호 추천', 'text', '예: 핑거푸드 Premium', '비우면 ○○○']],
-    fix: '○○○(첨부 파일 · 드호 추천)',
-    blank: function(v){ return (v.files && v.pick) ? '' : '첨부 파일 · 드호 추천은 ○○○ 빈칸'; },
+    name: '견적 문의 답변', ready: true,
+    fields: [['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택'], ['from', '보내는 분', 'text', '예: 이수지 디렉터', '선택'], ['files', '첨부 파일', 'text', '예: 기업소개서, 케이터링 메뉴', '비우면 기업소개서, 케이터링 메뉴'], ['pick', '드호 추천', 'text', '예: 핑거푸드 Premium', '비우면 ○○○']],
+    fix: '○○○(드호 추천)',
+    blank: function(v){ return v.pick ? '' : '드호 추천은 ○○○ 빈칸'; },
     need: function(v){ return ''; },
-    subject: function(v){ return '[드호] 문의 주신 케이터링 견적 안내드립니다'; },
+    subject: function(v){ return '[드호] 견적 문의 감사드립니다 - 기업소개서 · 케이터링 안내'; },
     html: function(v){
-      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php';
-      return shell('케이터링 견적 안내', '문의해 주셔서 감사합니다',
+      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php', files = v.files || '기업소개서, 케이터링 메뉴';
+      function way(no, title, desc, extra){
+        return '<tr><td style="padding:0 22px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'+
+          '<td width="36" valign="top" style="width:36px;padding:22px 0 22px;font-family:Georgia,\'Times New Roman\',serif;font-size:20px;line-height:1.2;color:#C9A96A;">'+no+'</td>'+
+          '<td valign="top" style="padding:22px 0 22px;">'+
+            '<div style="'+F+'font-size:16px;line-height:1.5;font-weight:bold;color:#1A1917;">'+title+'</div>'+
+            '<div style="'+F+'font-size:14px;line-height:1.75;color:#4A453E;margin-top:4px;">'+desc+'</div>'+extra+
+          '</td></tr></table></td></tr>';
+      }
+      return shell('드호 케이터링 안내', '견적 문의에 감사드립니다',
         para((v.to ? esc(v.to) + '님, 안녕하세요.' : '안녕하세요.') + '<br>VIP · 기업 케이터링 전문 드호' + (v.from ? ' ' + esc(v.from) : '') + '입니다.', '34px 40px 14px')+
-        para('드호 케이터링에 문의해 주셔서 감사합니다.<br>견적 검토에 필요한 내용을 정리해 안내드립니다.', '0 40px 12px')+
-        slots([['첨부 파일', esc(v.files || '○○○')], ['드호 추천', esc(v.pick || '○○○')]])+
-        '<tr><td style="padding:26px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9D2C3;"><tr><td align="center" style="padding:28px 22px 26px;">'+
-          '<div style="'+F+'font-size:18px;line-height:1.5;font-weight:bold;color:#1A1917;">예상 견적을 바로 확인해 보세요</div>'+
-          '<div style="'+F+'font-size:14px;line-height:1.75;color:#2B2723;margin:8px 0 18px;">드호 견적 시스템에서 행사 일정과 인원, 원하시는 구성을<br>차례로 선택하시면 예상 견적을 바로 보실 수 있습니다.</div>'+
-          btnTable('셀프 견적 내보기', url)+
-          '<div style="'+F+'font-size:13.5px;line-height:1.8;'+MUTE+'margin-top:18px;">전화 상담이나 자세한 상담이 필요하시면<br>이메일 또는 유선으로 편하게 연락 주세요.</div>'+
-          '<div style="'+F+'font-size:15px;line-height:1.8;color:#1A1917;margin-top:4px;"><b>02-3416-0069</b> &nbsp;·&nbsp; deho@dehostyle.co.kr</div>'+
-        '</td></tr></table></td></tr>'+
+        para('드호에 견적을 문의해 주셔서 감사합니다.<br>검토에 도움이 되시도록 아래 자료를 첨부해 드리며, 드호 케이터링 진행 방법을 전반적으로 안내드립니다.', '0 40px 12px')+
+        slots([['첨부 파일', esc(files)], ['드호 추천', esc(v.pick || '○○○')]])+
+        '<tr><td style="padding:28px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9D2C3;">'+
+          '<tr><td style="padding:22px 22px 0;'+F+'font-size:13px;font-weight:bold;letter-spacing:1px;color:#8A6D34;">편하신 방법으로 진행하실 수 있습니다</td></tr>'+
+          way('01', '견적 시스템으로 바로 확인', '행사 일정과 인원, 원하시는 구성을 차례로 선택하시면<br>예상 견적을 바로 보실 수 있습니다.', '<div style="margin-top:16px;">'+btnTable('셀프 견적 내보기', url)+'</div>')+
+          '<tr><td style="padding:0 22px;"><div style="border-top:1px solid #EFE9DD;font-size:0;line-height:0;">&nbsp;</div></td></tr>'+
+          way('02', '전화 · 메일 상담', '하나씩 상의하며 정하고 싶으시면 전화나 메일로 편하게 연락 주세요.<br>담당자가 차례로 안내해 드립니다.', '<div style="'+F+'font-size:15px;line-height:1.8;color:#1A1917;margin-top:10px;"><b>02-3416-0069</b> &nbsp;·&nbsp; <span style="font-size:14.5px;">deho@dehostyle.co.kr</span></div>')+
+        '</table></td></tr>'+
         head('CATERING GUIDE', '케이터링 안내')+
         rows([
           ['최소 인원 · 금액', '핑거푸드 · 다과류는 약 40인부터, 식사류(디너 푸드)는 약 30인부터 진행 가능합니다.<br><span style="'+MUTE+'">최소 금액은 약 200만 원(부가세 별도)부터이며, 세부 상황과 조건에 따라 달라질 수 있습니다.</span>'],
@@ -210,7 +217,6 @@ var TPL = {
         ])+
         head('RESERVATION', '예약 · 결제')+
         rows([
-          ['진행 순서', '① 업체 선정<br>② 자세한 상담 혹은 미팅 후 필요시 기획 및 상세 견적서 송부<br>③ 계약 및 진행'],
           ['결제', '100% 선입금을 원칙으로 합니다.<br><span style="'+MUTE+'">100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.</span>'],
           ['예약 시기', '최소 일주일 전 예약이 원칙입니다. 같은 날짜에 먼저 확정된 예약이 있으면 진행이 어려울 수 있으니, 가능한 한 빠른 예약을 부탁드립니다.<br><span style="'+MUTE+'">10~12월 성수기에는 한 달 전에 조기 마감됩니다.</span>']
         ])+
@@ -218,14 +224,14 @@ var TPL = {
         para('검토하시고 궁금하신 점은 언제든 편하게 연락 주세요.<br>감사합니다.', '18px 40px 34px'));
     },
     text: function(v){
-      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php';
-      return (v.to ? v.to + '님, 안녕하세요.' : '안녕하세요.') + '\nVIP · 기업 케이터링 전문 드호' + (v.from ? ' ' + v.from : '') + '입니다.\n\n드호 케이터링에 문의해 주셔서 감사합니다.\n견적 검토에 필요한 내용을 정리해 안내드립니다.' +
-        '\n\n· 첨부 파일: ' + (v.files || '○○○') + '\n· 드호 추천: ' + (v.pick || '○○○') +
-        '\n\n■ 예상 견적을 바로 확인해 보세요\n드호 견적 시스템에서 행사 일정과 인원, 원하시는 구성을 차례로 선택하시면 예상 견적을 바로 보실 수 있습니다.\n셀프 견적 내보기: ' + url + '\n전화 상담이나 자세한 상담이 필요하시면 이메일 또는 유선으로 편하게 연락 주세요.\n02-3416-0069 · deho@dehostyle.co.kr' +
+      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php', files = v.files || '기업소개서, 케이터링 메뉴';
+      return (v.to ? v.to + '님, 안녕하세요.' : '안녕하세요.') + '\nVIP · 기업 케이터링 전문 드호' + (v.from ? ' ' + v.from : '') + '입니다.\n\n드호에 견적을 문의해 주셔서 감사합니다.\n검토에 도움이 되시도록 아래 자료를 첨부해 드리며, 드호 케이터링 진행 방법을 전반적으로 안내드립니다.' +
+        '\n\n· 첨부 파일: ' + files + '\n· 드호 추천: ' + (v.pick || '○○○') +
+        '\n\n■ 편하신 방법으로 진행하실 수 있습니다\n01 견적 시스템으로 바로 확인\n행사 일정과 인원, 원하시는 구성을 차례로 선택하시면 예상 견적을 바로 보실 수 있습니다.\n셀프 견적 내보기: ' + url + '\n\n02 전화 · 메일 상담\n하나씩 상의하며 정하고 싶으시면 전화나 메일로 편하게 연락 주세요. 담당자가 차례로 안내해 드립니다.\n02-3416-0069 · deho@dehostyle.co.kr' +
         '\n\n■ CATERING GUIDE 케이터링 안내\n· 최소 인원 · 금액: 핑거푸드 · 다과류는 약 40인부터, 식사류(디너 푸드)는 약 30인부터 진행 가능합니다. 최소 금액은 약 200만 원(부가세 별도)부터이며, 세부 상황과 조건에 따라 달라질 수 있습니다.\n· 기본 출장료: 약 50만 원 (기물 세팅 · 철수 · 운임 · 쓰레기 회수 포함). 음식 금액이 500만 원을 넘으면 음식 금액의 10%로 책정되며, 엘리베이터 유무나 동선에 따라 달라질 수 있습니다.\n· 기본 제공: 플라워 센터피스는 매년 시즌별로 특별 제작하는 조화로 제공됩니다(생화는 별도 비용). 일회용 식기는 접시, 커틀러리, 젓가락, 물티슈, 냅킨 등을 행사에 맞춰 준비합니다. 사기 접시나 은식기 재질의 커틀러리가 필요하시면 렌탈 가능하니 미리 말씀 부탁드립니다.\n· 음식의 양: 다과 · 핑거푸드는 메뉴에 따라 인원수 또는 10% 여유 있게, 식사류는 메뉴에 따라 인원수 또는 2배 정도로 제공합니다. 친환경 · 고급 식재료를 사용하기 때문에 일반 뷔페처럼 많은 양이 제공되지는 않습니다. 이 점 참고하시어 넉넉히 주문 부탁드립니다.' +
         '\n\n■ 견적 전 확인 사항 (해당하시면 견적 의뢰 시 꼭 말씀해 주세요)\n· 계단이 있거나, 주차 장소와 행사 장소의 동선이 먼 경우\n· 세팅할 공간이 2곳 이상인 경우\n· 행사 장소가 서울 외 지역인 경우\n· 상시 서버 인원이 필요한 경우\n· 케이터링 테이블 외 정리가 필요한 경우 (별도 클리닝 비용이 발생할 수 있습니다.)' +
         '\n\n■ OPTIONS 추가 옵션\n· 생화 연출: 케이터링 센터피스는 30만 원부터 가능하며, 공간 연출을 위한 플라워 어레인지도 가능합니다.\n· 벌룬 연출: 풍선을 이용한 기업 로고나 포토존 장식이 가능하며, 간단한 연출은 ' + BALLOON_FROM + '부터 가능합니다.\n· 렌탈: 테이블과 행사 용품, 조명 · 음향 장비 등 행사에 필요한 장비를 렌탈하실 수 있습니다.\n· 포토 · 영상: 포토 및 영상 촬영이 가능합니다.\n· 포토존 제작: 간단한 포토존부터 대형 포토존까지 제작 가능합니다.' +
-        '\n\n■ RESERVATION 예약 · 결제\n· 진행 순서: ① 업체 선정 → ② 자세한 상담 혹은 미팅 후 필요시 기획 및 상세 견적서 송부 → ③ 계약 및 진행\n· 결제: 100% 선입금을 원칙으로 합니다. 100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.\n· 예약 시기: 최소 일주일 전 예약이 원칙입니다. 같은 날짜에 먼저 확정된 예약이 있으면 진행이 어려울 수 있으니, 가능한 한 빠른 예약을 부탁드립니다. 10~12월 성수기에는 한 달 전에 조기 마감됩니다.' +
+        '\n\n■ RESERVATION 예약 · 결제\n· 결제: 100% 선입금을 원칙으로 합니다. 100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.\n· 예약 시기: 최소 일주일 전 예약이 원칙입니다. 같은 날짜에 먼저 확정된 예약이 있으면 진행이 어려울 수 있으니, 가능한 한 빠른 예약을 부탁드립니다. 10~12월 성수기에는 한 달 전에 조기 마감됩니다.' +
         '\n\n드호는 VIP 케이터링과 대규모 기업 행사를 전문으로, 10년 넘게 수백여 건의 행사를 진행해 왔습니다.\n포트폴리오: ' + port +
         '\n\n검토하시고 궁금하신 점은 언제든 편하게 연락 주세요.\n감사합니다.\n\n주식회사 드호 · 02-3416-0069 · deho@dehostyle.co.kr · www.dehostyle.com';
     }
