@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드호 케이터링 통합 견적</title>
+<meta name="claude:search" content="드호 스타일 케이터링 통합 견적 시안 페이지. 패키지, 인원, 일정, 무드, 센터피스, 브랜딩, 식기와 렌탈을 고르면 예상 견적이 바로 계산되고, 고객용 제안서와 담당자 확인 목록 미리보기가 나온다. 어두운 배경에 크림색 글자와 골드 포인트를 쓴 견적 계산기.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+<style>
+/* 설계: 좌측은 번호가 붙은 선택 단계, 우측은 따라오는 예상 견적 패널. 좁은 화면에서는 합계가 하단 바에 붙는다. 한 가지 어두운 세계로 고정. */
+:root{
+  --ink:#0B0B0A; --panel:#131211; --panel-2:#1A1917; --line:rgba(243,236,223,.10); --line-2:rgba(243,236,223,.22);
+  --cream:#F3ECDF; --mute:#A49C8F; --dim:#6E685E; --gold:#C9A96A; --gold-soft:rgba(201,169,106,.12);
+  --sage:#9DB3A6; --coral:#E29A7C;
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.65;font-weight:400;-webkit-font-smoothing:antialiased;word-break:keep-all}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;border-bottom:1px solid var(--line);background:#0B0B0A url('img/cp06.jpg') center 38%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,10,.96) 0%,rgba(11,11,10,.86) 46%,rgba(11,11,10,.55) 100%)}
+.hero-in{position:relative;max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:64px}
+.mark{font-family:var(--display);font-weight:700;letter-spacing:.22em;font-size:15px;color:var(--gold)}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line-2);padding:5px 10px;letter-spacing:.02em}
+.eyebrow{font-size:11px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;margin:0 0 18px}
+.hero h1{font-weight:200;font-size:clamp(30px,5vw,54px);line-height:1.22;letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance}
+.hero h1 b{font-weight:500}
+.hero p.lead{max-width:34em;color:var(--mute);margin:0;font-size:16px}
+</style>
+<header class="hero">
+  <div class="hero-in">
+    <div class="top">
+      <span class="mark">DEHO STYLE</span>
+      <span class="tag">시안 v0.1 · 예시 값이 채워져 있습니다</span>
+    </div>
+    <p class="eyebrow">Enterprise Catering</p>
+    <h1>행사에 맞는 케이터링을<br><b>직접 구성해 보세요</b></h1>
+    <p class="lead">패키지와 무드, 센터피스를 고르면 예상 견적이 바로 계산됩니다. 제출하시면 담당자가 확인한 뒤 확정 견적서를 보내드립니다.</p>
+  </div>
+</header>
+
+<style>
+.views{border-bottom:1px solid var(--line);background:var(--ink);position:sticky;top:0;z-index:6}
+.views-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:28px;overflow-x:auto}
+.views a{display:block;padding:15px 0 13px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14.5px}
+.views a i{font-family:var(--display);font-style:italic;color:var(--gold);margin-right:8px;font-size:13px}
+.views a[aria-current=page]{color:var(--cream);border-bottom-color:var(--gold)}
+</style>
+<nav class="views" aria-label="진행 단계"><div class="views-in">
+  <a href="#quote" id="nav-quote" aria-current="page"><i>Step 1</i>견적 구성</a>
+  <a href="#check" id="nav-check"><i>Step 2</i>예약 확정 후 체크사항</a>
+</div></nav>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:56px;align-items:start}
+.step{padding:52px 0 8px;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step>header{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline;margin-bottom:28px}
+.no{font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
+.step h2{font-size:24px;font-weight:300;letter-spacing:-.01em;margin:0}
+.step .hint{grid-column:2;color:var(--mute);margin:6px 0 0;font-size:14px;max-width:46em}
+.sub{font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+.sub .free,.sub .paid{letter-spacing:.04em;font-size:11px;padding:2px 8px;border:1px solid var(--line-2);color:var(--cream);text-transform:none}
+.sub .paid{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field>span{font-size:12.5px;color:var(--mute)}
+.field em{font-style:normal;color:var(--dim);font-size:12px}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 13px;color:var(--cream);min-width:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)}
+textarea{min-height:84px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.note.warn{color:var(--coral)}
+.note.ok{color:var(--sage)}
+</style>
+
+<div class="wrap" id="view-quote">
+<main id="form">
+
+<section class="step" id="s-event">
+  <header><span class="no">01</span><h2>행사 정보</h2><p class="hint">일정과 인원, 장소를 알려주세요. 세팅은 보통 행사 2~3시간 전에 시작합니다.</p></header>
+  <div class="grid g4">
+    <label class="field" style="grid-column:span 2"><span>행사일</span><input type="date" id="f-date" data-bind="date"></label>
+    <label class="field"><span>행사 기간</span><select id="f-days" data-bind="days" data-type="int"><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option></select></label>
+    <label class="field"><span>인원</span><input type="number" id="f-people" min="1" step="1" inputmode="numeric" data-bind="people" data-type="int"></label>
+    <label class="field"><span>시작 시간</span><select id="f-start" data-bind="start" data-type="int"></select></label>
+    <label class="field"><span>종료 시간 <em>기본 3시간</em></span><select id="f-end" data-bind="end" data-type="int"></select></label>
+    <label class="field" style="grid-column:span 2"><span>지역</span><select id="f-region" data-bind="region"></select></label>
+    <label class="field" style="grid-column:span 3"><span>상세 주소</span><input type="text" id="f-address" data-bind="address" placeholder="예: 서울시 강남구 테헤란로 000, ○○빌딩 12층" autocomplete="off"></label>
+    <label class="field"><span>계단 이동 <em>엘리베이터 없는 층</em></span><select id="f-stairs" data-bind="stairs" data-type="int"><option value="0">없음</option><option value="1">1개 층</option><option value="2">2개 층</option><option value="3">3개 층</option><option value="4">4개 층</option><option value="5">5개 층</option></select></label>
+  </div>
+  <p class="note" id="n-time"></p>
+</section>
+
+<style>
+.cat{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;border:1px solid var(--line);background:var(--panel);margin-bottom:14px}
+.cat figure{margin:0;position:relative;min-height:112px;background:#000}
+.cat figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}
+.cat figcaption{position:absolute;left:14px;bottom:12px;font-family:var(--display);font-size:17px;letter-spacing:.02em;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.cat figcaption small{display:block;font-family:var(--body);font-size:12px;color:var(--cream);opacity:.8;letter-spacing:.04em}
+.opts{display:flex;flex-direction:column}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 18px;border-top:1px solid var(--line);cursor:pointer;transition:background .2s}
+.opt:first-child{border-top:0}
+.opt:hover{background:var(--panel-2)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.dot{width:16px;height:16px;border:1px solid var(--line-2);border-radius:50%;display:grid;place-items:center}
+.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .18s}
+.opt:has(input:checked){background:var(--gold-soft)}
+.opt:has(input:checked) .dot{border-color:var(--gold)}
+.opt:has(input:checked) .dot::after{transform:scale(1)}
+.opt:has(input:focus-visible){outline:1px solid var(--gold);outline-offset:-1px}
+.opt b{font-weight:500}
+.opt .d{display:block;color:var(--mute);font-size:13px}
+.opt .p{text-align:right;white-space:nowrap}
+.opt .p small{display:block;color:var(--mute);font-size:12px}
+.menu{border:1px solid var(--line);padding:22px 22px 8px;margin-top:20px}
+.menu h3{font-size:14px;font-weight:500;margin:0 0 4px}
+.menu .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 28px;margin-top:14px}
+.menu h4{font-family:var(--display);font-style:italic;font-weight:500;color:var(--gold);font-size:15px;margin:0 0 6px}
+.menu ul{list-style:none;margin:0 0 16px;padding:0;color:var(--mute);font-size:13.5px}
+.menu li{padding:2px 0}
+.choice{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+.chip{position:relative;border:1px solid var(--line-2);padding:8px 14px;cursor:pointer;font-size:13.5px;transition:border-color .2s,background .2s}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){border-color:var(--gold);background:var(--gold-soft);color:var(--cream)}
+.chip:has(input:focus-visible){outline:1px solid var(--gold);outline-offset:2px}
+</style>
+<section class="step" id="s-package">
+  <header><span class="no">02</span><h2>패키지</h2><p class="hint">금액은 1인 기준이며 부가세 별도입니다. 모든 패키지는 메뉴 변경과 커스텀 기획이 가능합니다.</p></header>
+  <div id="pkg-list"></div>
+  <div class="menu" id="pkg-menu"></div>
+</section>
+
+<style>
+.tiles{display:grid;gap:14px}
+.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:border-color .2s,transform .2s;min-width:0}
+.tile:hover{border-color:var(--line-2)}
+.tile input{position:absolute;opacity:0;pointer-events:none}
+.tile .ph{aspect-ratio:16/11;background:var(--panel-2);overflow:hidden}
+.tile .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s,opacity .3s;opacity:.86}
+.tile:hover .ph img{transform:scale(1.03);opacity:1}
+.tile .tx{padding:13px 14px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .tx b{font-weight:500;font-size:14.5px}
+.tile .tx span{color:var(--mute);font-size:12.5px}
+.tile:has(input:checked){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile:has(input:checked) .ph img{opacity:1}
+.tile:has(input:focus-visible){outline:1px solid var(--gold);outline-offset:3px}
+.tile .ck{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#14110a;display:none;place-items:center;font-size:13px;font-weight:700}
+.tile:has(input:checked) .ck{display:grid}
+.tile .rec{position:absolute;top:10px;left:10px;font-size:11px;letter-spacing:.06em;background:rgba(11,11,10,.78);border:1px solid var(--gold);color:var(--gold);padding:2px 8px}
+.tile.text .tx{padding:20px 18px}
+.tile.text .tx i{font-family:var(--display);font-style:italic;color:var(--gold);font-size:13px}
+.toggle{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.toggle input{appearance:none;flex:none;width:18px;height:18px;border:1px solid var(--line-2);margin:3px 0 0;display:grid;place-items:center;cursor:pointer}
+.toggle input:checked{background:var(--gold);border-color:var(--gold)}
+.toggle input:checked::after{content:"";width:9px;height:5px;border-left:2px solid #14110a;border-bottom:2px solid #14110a;transform:rotate(-45deg) translateY(-1px)}
+.toggle input:disabled{opacity:.35;cursor:not-allowed}
+.toggle:has(input:checked){border-color:var(--gold)}
+.toggle:has(input:disabled){cursor:not-allowed}
+.toggle .tt{flex:1;min-width:0}
+.toggle b{font-weight:500;display:block}
+.toggle .tt span{color:var(--mute);font-size:13px;display:block}
+.toggle .pr{white-space:nowrap;text-align:right;color:var(--cream);font-size:14px}
+.toggle .pr.c{color:var(--sage)}
+.reveal{margin-top:12px}
+</style>
+<section class="step" id="s-mood">
+  <header><span class="no">03</span><h2>전체 무드</h2><p class="hint">기본 컬러와 스타일을 하나씩 골라주세요. 두 가지 모두 추가 금액이 없습니다.</p></header>
+  <div class="sub">기본 컬러</div>
+  <div class="tiles t2" id="mood-color"></div>
+  <div class="sub">스타일</div>
+  <div class="tiles t3" id="mood-style"></div>
+  <div class="sub">특정 컨셉 · 컬러 <span class="paid">상담 후 진행</span></div>
+  <label class="toggle"><input type="checkbox" id="f-custom" data-bind="customConcept" data-type="bool"><span class="tt"><b>브랜드 컬러나 특정 테마에 맞추고 싶어요</b><span>상담 후 진행하며 추가 비용이 발생할 수 있습니다.</span></span><span class="pr c">상담 후 확정</span></label>
+  <div class="reveal" id="custom-box" hidden><label class="field"><span>원하는 컬러나 테마</span><textarea id="f-customText" data-bind="customText" placeholder="예: 브랜드 컬러인 딥 그린에 맞춘 연출"></textarea></label></div>
+</section>
+
+<style>
+.qty{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:13px 16px;border:1px solid var(--line);background:var(--panel);margin-top:-1px}
+.qty .nm b{font-weight:500;display:block}
+.qty .nm span{color:var(--mute);font-size:13px}
+.qty .u{color:var(--mute);font-size:13.5px;white-space:nowrap}
+.stp{display:inline-grid;grid-template-columns:34px 58px 34px;border:1px solid var(--line-2)}
+.stp button{background:transparent;border:0;cursor:pointer;font-size:17px;line-height:1;height:36px;color:var(--cream)}
+.stp button:hover{background:var(--gold-soft);color:var(--gold)}
+.stp input{border:0;border-left:1px solid var(--line-2);border-right:1px solid var(--line-2);border-radius:0;background:transparent;text-align:center;padding:0;height:36px;appearance:textfield;-moz-appearance:textfield}
+.stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{appearance:none;margin:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn-ghost{background:transparent;border:1px solid var(--line-2);padding:10px 16px;cursor:pointer;color:var(--cream);transition:border-color .2s,color .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+</style>
+<section class="step" id="s-center">
+  <header><span class="no">04</span><h2>센터피스</h2><p class="hint">조화 센터피스는 기본으로 제공됩니다. 원하는 컨셉이 없으면 담당 팀장이 공간에 맞춰 기획합니다.</p></header>
+  <div class="sub">조화 센터피스 <span class="free">기본 제공</span></div>
+  <div class="tiles t4" id="cp-list"></div>
+  <div class="sub">생화로 더하기 <span class="paid">유료</span></div>
+  <div class="tiles t4" id="fl-main"></div>
+  <p class="note">게스트 테이블에 놓는 생화도 함께 주문할 수 있습니다. 생화는 합계 300,000원부터 주문 가능합니다.</p>
+  <div style="margin-top:14px" id="fl-guest"></div>
+  <p class="note warn" id="n-flower" hidden></p>
+</section>
+
+<section class="step" id="s-brand">
+  <header><span class="no">05</span><h2>로고 브랜딩</h2><p class="hint">로고 파일(AI·PSD 권장)을 보내주시면 행사 곳곳에 브랜드를 담아드립니다.</p></header>
+  <div class="sub">기본 서비스 <span class="free">무료</span></div>
+  <div class="stack">
+    <label class="toggle"><input type="checkbox" id="f-logoPick" data-bind="logoPick" data-type="bool"><span class="tt"><b>디저트 로고 픽</b><span>디저트 위에 꽂는 작은 픽</span></span><span class="pr">무료</span></label>
+    <div class="toggle" style="cursor:default;display:block">
+      <b style="font-weight:500">테이블 로고 사인</b>
+      <span style="color:var(--mute);font-size:13px">케이터링 테이블 위 액자에 로고를 담습니다.</span>
+      <div class="choice" style="margin:12px 0 0" id="sign-choice"></div>
+    </div>
+  </div>
+  <div class="sub">추가 브랜딩 <span class="paid">유료</span></div>
+  <div class="qty"><div class="nm"><b>로고 마카롱</b><span>로고를 프린팅한 마카롱</span></div><span class="u num">개당 3,000원</span><span class="stp"><button type="button" data-step="-10" data-for="macaron" aria-label="로고 마카롱 줄이기">−</button><input type="number" id="q-macaron" min="0" step="1" inputmode="numeric" data-bind="macaron" data-type="int" aria-label="로고 마카롱 수량"><button type="button" data-step="10" data-for="macaron" aria-label="로고 마카롱 늘리기">+</button></span></div>
+  <div class="stack" style="margin-top:12px">
+    <label class="toggle"><input type="checkbox" id="f-sticker" data-bind="sticker" data-type="bool"><span class="tt"><b>로고 스티커</b><span>컵·패키지에 붙이는 방수 스티커. 최소 100개, 행사 7일 전까지 주문</span></span><span class="pr num">개당 500원</span></label>
+    <div class="qty" id="sticker-box" hidden style="margin-top:0"><div class="nm"><b>스티커 수량</b><span>기본값은 인원수입니다 (최소 100개)</span></div><span class="u">개</span><span class="stp"><button type="button" data-step="-10" data-for="stickerQty" aria-label="스티커 줄이기">−</button><input type="number" id="q-stickerQty" min="100" step="10" inputmode="numeric" data-bind="stickerQty" data-type="int" aria-label="스티커 수량"><button type="button" data-step="10" data-for="stickerQty" aria-label="스티커 늘리기">+</button></span></div>
+    <label class="toggle"><input type="checkbox" id="f-cup" data-bind="cup" data-type="bool"><span class="tt"><b>컵 프린팅</b><span>투명컵 1,000개에 한 가지 색으로 인쇄. 남는 컵은 전달해 드립니다. 행사 3주 전까지 주문</span></span><span class="pr num">300,000원</span></label>
+  </div>
+  <p class="note warn" id="n-brand" hidden></p>
+</section>
+
+<section class="step" id="s-service">
+  <header><span class="no">06</span><h2>테이블 · 서비스</h2><p class="hint">기본으로 일회용 앞접시와 집기, 냅킨이 제공됩니다. 필요한 항목만 더해주세요.</p></header>
+  <div class="qty"><div class="nm"><b>케이터링 테이블</b><span>1800×750. 보유한 테이블을 쓰시면 0개로 두세요</span></div><span class="u num">개당 50,000원</span><span class="stp"><button type="button" data-step="-1" data-for="cateringTables" aria-label="케이터링 테이블 줄이기">−</button><input type="number" id="q-cateringTables" min="0" step="1" inputmode="numeric" data-bind="cateringTables" data-type="int" aria-label="케이터링 테이블 수량"><button type="button" data-step="1" data-for="cateringTables" aria-label="케이터링 테이블 늘리기">+</button></span></div>
+  <div class="qty"><div class="nm"><b>테이블보 대여</b><span>테이블은 있고 테이블보만 필요하실 때</span></div><span class="u num">개당 10,000원</span><span class="stp"><button type="button" data-step="-1" data-for="tablecloths" aria-label="테이블보 줄이기">−</button><input type="number" id="q-tablecloths" min="0" step="1" inputmode="numeric" data-bind="tablecloths" data-type="int" aria-label="테이블보 수량"><button type="button" data-step="1" data-for="tablecloths" aria-label="테이블보 늘리기">+</button></span></div>
+  <div class="qty"><div class="nm"><b>서버</b><span id="server-reco">행사 내내 상주하는 서빙 인력</span></div><span class="u num">1명 200,000원</span><span class="stp"><button type="button" data-step="-1" data-for="servers" aria-label="서버 줄이기">−</button><input type="number" id="q-servers" min="0" step="1" inputmode="numeric" data-bind="servers" data-type="int" aria-label="서버 인원"><button type="button" data-step="1" data-for="servers" aria-label="서버 늘리기">+</button></span></div>
+  <div class="stack" style="margin-top:12px">
+    <label class="toggle"><input type="checkbox" id="f-cleaning" data-bind="cleaning" data-type="bool"><span class="tt"><b>클리닝피</b><span id="cleaning-note">원탁 테이블 등 행사장 정리. 디너 50인 이상은 필수입니다</span></span><span class="pr num">200,000원</span></label>
+    <label class="toggle"><input type="checkbox" id="f-photo" data-bind="photo" data-type="bool"><span class="tt"><b>포토그래퍼 촬영</b><span>셀렉 컷 리터칭 포함</span></span><span class="pr num">500,000원</span></label>
+    <label class="toggle"><input type="checkbox" id="f-video" data-bind="video" data-type="bool"><span class="tt"><b>영상 촬영 · 편집</b><span>행사 스케치 영상 제작</span></span><span class="pr num">1,500,000원</span></label>
+  </div>
+  <div class="sub">다회용 식기 대여 <span class="paid">유료</span></div>
+  <div id="dish-list"></div>
+  <p class="note"><button type="button" class="btn-ghost" id="dish-preset">1인 기본 세트로 채우기</button> <span id="dish-preset-note" style="margin-left:8px"></span></p>
+</section>
+
+<section class="step" id="s-rental">
+  <header><span class="no">07</span><h2>게스트 테이블 · 의자 렌탈</h2><p class="hint">테이블에는 테이블보가 포함됩니다. 운송·설치비는 수량과 계단, 지역, 야간 여부에 따라 달라져 담당자가 확인 후 알려드립니다.</p></header>
+  <div id="rental-list"></div>
+  <p class="note" id="n-rental" hidden>렌탈 운송·설치비는 서울 기준 200,000원부터이며 예상 견적에는 포함되지 않았습니다.</p>
+</section>
+
+<section class="step" id="s-consult">
+  <header><span class="no">08</span><h2>상담이 필요한 항목</h2><p class="hint">체크해 두시면 담당자가 구성과 금액을 따로 안내해 드립니다.</p></header>
+  <div class="grid g2" id="consult-list"></div>
+  <label class="field" style="margin-top:20px"><span>요청 사항</span><textarea id="f-request" data-bind="request" placeholder="행사 성격, 참석자 연령대, 알레르기, 꼭 필요한 메뉴 등을 자유롭게 적어주세요."></textarea></label>
+</section>
+
+<style>
+.cta{width:100%;margin-top:22px;background:var(--gold);color:#14110a;border:0;padding:17px 20px;font-weight:600;font-size:15.5px;letter-spacing:.02em;cursor:pointer;transition:filter .2s}
+.cta:hover{filter:brightness(1.08)}
+.err{color:var(--coral);font-size:13.5px;margin:12px 0 0;min-height:1.2em}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;color:var(--mute);font-size:13.5px;cursor:pointer}
+.agree input{appearance:none;flex:none;width:18px;height:18px;border:1px solid var(--line-2);margin:2px 0 0;display:grid;place-items:center;cursor:pointer}
+.agree input:checked{background:var(--gold);border-color:var(--gold)}
+.agree input:checked::after{content:"";width:9px;height:5px;border-left:2px solid #14110a;border-bottom:2px solid #14110a;transform:rotate(-45deg) translateY(-1px)}
+</style>
+<section class="step" id="s-contact">
+  <header><span class="no">09</span><h2>신청자 정보</h2><p class="hint">제안서를 받으실 분의 정보를 적어주세요.</p></header>
+  <div class="grid g2">
+    <label class="field"><span>기업명</span><input type="text" id="f-company" data-bind="company" autocomplete="organization"></label>
+    <label class="field"><span>담당자 성함</span><input type="text" id="f-name" data-bind="name" autocomplete="name"></label>
+    <label class="field"><span>연락처</span><input type="tel" id="f-tel" data-bind="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+    <label class="field"><span>이메일</span><input type="email" id="f-email" data-bind="email" autocomplete="email"></label>
+  </div>
+  <label class="agree"><input type="checkbox" id="f-agree" data-bind="agree" data-type="bool"><span>견적 상담을 위한 개인정보(기업명, 성함, 연락처, 이메일) 수집·이용에 동의합니다.</span></label>
+  <button type="button" class="cta" id="submit">예상 견적 제안서 받기</button>
+  <p class="err" id="err" role="alert"></p>
+</section>
+
+<style>
+.result{border-top:1px solid var(--gold);margin-top:36px;padding-top:44px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;padding:12px 18px 12px 0;margin-right:22px;cursor:pointer;color:var(--mute);font-size:15px}
+.tabs button[aria-selected=true]{color:var(--cream);border-bottom-color:var(--gold)}
+.tabs small{font-size:11px;border:1px solid var(--line-2);padding:1px 7px;margin-left:6px;color:var(--mute)}
+.doc{background:var(--panel);border:1px solid var(--line);padding:36px 34px}
+.doc .dh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line-2);padding-bottom:22px;margin-bottom:26px;flex-wrap:wrap}
+.doc .dh h3{font-weight:200;font-size:28px;margin:8px 0 0;letter-spacing:-.01em}
+.doc .dh .r{color:var(--mute);font-size:13px;text-align:right}
+.doc h4{font-size:12px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;font-weight:500;margin:30px 0 12px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 16px;margin:0}
+.kv dt{color:var(--mute);font-size:13.5px}.kv dd{margin:0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:last-child{text-align:right;white-space:nowrap;padding-left:16px}
+.tbl small{display:block;color:var(--mute);font-size:12.5px}
+.tbl .c{color:var(--sage)}
+.tbl tr.sum td{border-bottom:0;padding:7px 0;color:var(--mute)}
+.tbl tr.tot td{border-top:1px solid var(--line-2);border-bottom:0;padding-top:16px;font-size:20px;color:var(--cream);font-weight:500}
+.tbl tr.tot td:last-child{color:var(--gold)}
+.doc ul.plain{margin:0;padding-left:18px;color:var(--mute);font-size:13.5px}
+.doc ul.plain li{margin:4px 0}
+.flag{border-left:2px solid var(--sage);padding:10px 0 10px 16px;margin:0 0 10px;font-size:14px}
+.flag.re{border-left-color:var(--gold)}
+.flag-h{display:flex;align-items:center;gap:10px;margin:28px 0 14px}
+.flag-h b{font-weight:500;font-size:16px}
+.flag-h span{font-size:12px;border:1px solid var(--line-2);padding:1px 9px;color:var(--mute)}
+.thumb{width:150px;border:1px solid var(--line);margin-top:8px}
+</style>
+<section class="result" id="result" hidden>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-c" aria-selected="true" aria-controls="pane-c">고객이 받는 제안서</button>
+    <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="pane-s">담당자 확인 목록 <small>드호 내부용</small></button>
+  </div>
+  <div id="pane-c" role="tabpanel" aria-labelledby="tab-c"></div>
+  <div id="pane-s" role="tabpanel" aria-labelledby="tab-s" hidden></div>
+  <p class="note" style="margin-top:18px">시안에서는 실제로 전송되지 않습니다. 운영 단계에서는 고객에게 제안서가 발송되고, 같은 제안서와 담당자 확인 목록이 드호 메일(deho@dehostyle.co.kr)로 함께 전달됩니다.</p>
+</section>
+
+</main>
+
+<style>
+.side{position:sticky;top:70px;border:1px solid var(--line);background:var(--panel);margin-top:52px;max-height:calc(100vh - 90px);overflow:auto}
+.side-h{padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.side-h p{margin:0;font-size:11px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+.side-h h2{margin:6px 0 0;font-weight:300;font-size:20px}
+.side-b{padding:6px 24px 8px}
+.grp{font-size:11px;letter-spacing:.12em;color:var(--dim);margin:16px 0 4px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:6px 0;font-size:14px}
+.ln small{display:block;color:var(--mute);font-size:12px;line-height:1.45}
+.ln .a{white-space:nowrap;text-align:right}
+.ln .a.c{color:var(--sage);font-size:12.5px}
+.tot{border-top:1px solid var(--line);padding:16px 24px 22px}
+.tot .ln{color:var(--mute);padding:3px 0}
+.tot .big{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:12px}
+.tot .big span{font-size:13px;color:var(--mute)}
+.tot .big b{font-family:var(--display);font-weight:500;font-size:30px;color:var(--gold);letter-spacing:.01em}
+.tot .fine{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.55}
+.ntc{margin:0 24px 14px;padding:12px 14px;border:1px solid var(--coral);color:var(--coral);font-size:13px;line-height:1.55}
+.ntc.soft{border-color:var(--sage);color:var(--sage)}
+.ntc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ntc button{background:transparent;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:12.5px;cursor:pointer}
+.ntc button[aria-pressed=true]{background:var(--coral);color:#14110a}
+.side .cta{margin:0;display:block;text-align:center;text-decoration:none}
+.bar{display:none}
+@media (max-width:980px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:static;max-height:none;margin-top:36px}
+  .bar{display:flex;position:sticky;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:14px;padding:12px 20px;background:rgba(11,11,10,.94);border-top:1px solid var(--line-2);backdrop-filter:blur(8px)}
+  .bar small{display:block;color:var(--mute);font-size:11.5px}
+  .bar b{font-family:var(--display);font-weight:500;font-size:21px;color:var(--gold)}
+  .bar a{color:var(--cream);font-size:13.5px;border:1px solid var(--line-2);padding:9px 14px;text-decoration:none;white-space:nowrap}
+}
+@media (max-width:720px){
+  .g4,.t4{grid-template-columns:repeat(2,minmax(0,1fr))}.t3{grid-template-columns:minmax(0,1fr)}
+  .g4 .field[style]{grid-column:span 2!important}
+  .cat{grid-template-columns:minmax(0,1fr)}.cat figure{min-height:96px}
+  .top{margin-bottom:44px}.doc{padding:26px 20px}
+  .qty{grid-template-columns:minmax(0,1fr) auto}.qty .u{grid-column:1;grid-row:2;margin-top:-6px}.qty .stp{grid-column:2;grid-row:1 / span 2}
+}
+@media (max-width:440px){.g2,.t2{grid-template-columns:minmax(0,1fr)}.g4 .field{grid-column:span 2!important}.kv{grid-template-columns:84px minmax(0,1fr)}}
+</style>
+<aside class="side" id="summary" aria-label="예상 견적">
+  <div class="side-h"><p>Estimate</p><h2>예상 견적</h2></div>
+  <div class="side-b" id="sum-lines"></div>
+  <div id="sum-notices"></div>
+  <div class="tot">
+    <div class="ln"><span>공급가액</span><span class="a num" id="sum-supply"></span></div>
+    <div class="ln"><span>부가세 10%</span><span class="a num" id="sum-vat"></span></div>
+    <div class="big"><span>합계</span><b class="num" id="sum-total"></b></div>
+    <p class="fine" id="sum-fine"></p>
+    <a class="cta" href="#s-contact" style="margin-top:16px">제안서 받기</a>
+  </div>
+</aside>
+</div>
+
+<style>
+.cwrap{max-width:860px;margin:0 auto;padding:0 20px 90px}
+.cintro{border-left:2px solid var(--gold);padding:4px 0 4px 20px;margin:44px 0 30px}
+.cintro h2{margin:0 0 6px;font-weight:300;font-size:26px;letter-spacing:-.01em}
+.cintro p{margin:0;color:var(--mute);font-size:14px;max-width:44em}
+.cintro .ev{color:var(--cream);margin-top:12px;font-size:14.5px}
+.acc{border:1px solid var(--line);background:var(--panel);margin-top:10px}
+.acc>summary{list-style:none;display:grid;grid-template-columns:34px minmax(0,1fr) auto 18px;gap:14px;align-items:center;padding:19px 22px;cursor:pointer}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:var(--panel-2)}
+.acc>summary .no{font-size:20px}
+.acc .ti b{font-weight:400;font-size:18px;display:block}
+.acc .ti small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+.acc .st{font-size:12px;border:1px solid var(--line-2);padding:2px 10px;color:var(--mute);white-space:nowrap}
+.acc .st.done{border-color:var(--sage);color:var(--sage)}
+.acc .chev{width:9px;height:9px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.acc[open] .chev{transform:rotate(-135deg) translate(-2px,-2px)}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.acc-b{padding:4px 22px 20px}
+.row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 28px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.row .lb b{font-weight:500;display:block}
+.row .lb small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px;line-height:1.55}
+.row .choice{margin:0}
+.row .ct{display:flex;flex-direction:column;gap:10px;min-width:0}
+.file{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;font-size:13.5px}
+.file .fbtn{border:1px solid var(--line-2);padding:8px 14px;color:var(--cream);transition:border-color .2s,color .2s}
+.file:hover .fbtn{border-color:var(--gold);color:var(--gold)}
+.file:focus-within .fbtn{outline:1px solid var(--gold);outline-offset:2px}
+.file .fn{color:var(--mute)}
+.file .fn.on{color:var(--sage)}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--gold);background:var(--gold-soft);padding:18px 20px}
+.acct small{display:block;font-size:11px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.acct b{display:block;font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:.03em;margin:4px 0 2px;user-select:all}
+.acct span{color:var(--mute);font-size:13.5px}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.dcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);background:var(--ink);padding:10px;cursor:pointer;text-align:left;color:var(--cream);transition:border-color .2s}
+.dcard:hover{border-color:var(--gold)}
+.dcard img{width:64px;height:64px;object-fit:cover;object-position:top;background:#fff}
+.dcard b{font-weight:500;display:block}
+.dcard span{color:var(--mute);font-size:12.5px}
+.dv{border:1px solid var(--line-2);background:var(--panel);color:var(--cream);padding:0;width:min(92vw,720px);max-height:92vh}
+.dv::backdrop{background:rgba(0,0,0,.78)}
+.dv-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dv-h b{font-weight:500}
+.dv-b{overflow:auto;max-height:calc(92vh - 60px);background:#fff}
+.dv-b img{width:100%}
+.flag.warn{border-left-color:var(--coral)}
+@media (max-width:720px){
+  .row{grid-template-columns:minmax(0,1fr);gap:10px}
+  .acc>summary{grid-template-columns:28px minmax(0,1fr) 18px;padding:16px}
+  .acc .st{grid-column:2;grid-row:2;justify-self:start}
+  .acc .chev{grid-column:3;grid-row:1}
+  .acc-b{padding:4px 16px 16px}
+  .docs{grid-template-columns:minmax(0,1fr)}
+  .acct b{font-size:22px}
+}
+</style>
+<div class="cwrap" id="view-check" hidden>
+  <div class="cintro">
+    <h2>예약이 완료되었습니다</h2>
+    <p>행사 준비를 위해 아래 다섯 가지를 확인해 주세요. 항목을 누르면 펼쳐집니다. 모르는 내용은 비워 두셔도 담당자가 다시 여쭤보겠습니다.</p>
+    <p class="ev" id="c-event"></p>
+  </div>
+
+  <details class="acc" id="c-1" open>
+    <summary><span class="no">01</span><span class="ti"><b>장소와 도착</b><small>주차, 세팅 시간, 장소 사진</small></span><span class="st" id="st-1"></span><span class="chev"></span></summary>
+    <div class="acc-b">
+      <div class="row"><div class="lb"><b>주차 위치</b><small>주차는 사전 등록과 후불 정산을 부탁드립니다.</small></div><div class="ct"><input type="text" id="c-parking" data-cbind="parking" placeholder="예: 건물 지하 2층, 화물 엘리베이터 옆"></div></div>
+      <div class="row"><div class="lb"><b>세팅 도착 가능 시간</b><small>보통 행사 2~3시간 전에 도착합니다. 더 늦게만 가능하면 협의가 필요합니다.</small></div><div class="ct"><select id="c-arrive" data-cbind="arrive" style="max-width:240px"></select></div></div>
+      <div class="row"><div class="lb"><b>장소 사진</b><small>케이터링을 세팅할 위치가 보이게 찍어 주세요.</small></div><div class="ct"><label class="file"><input class="sr" type="file" id="c-photos" accept="image/*" multiple data-cfile="photos"><span class="fbtn">사진 선택</span><span class="fn" id="fn-photos">여러 장 가능</span></label></div></div>
+    </div>
+  </details>
+
+  <details class="acc" id="c-2">
+    <summary><span class="no">02</span><span class="ti"><b>참석자</b><small>연령대와 성별 비율</small></span><span class="st" id="st-2"></span><span class="chev"></span></summary>
+    <div class="acc-b">
+      <div class="row"><div class="lb"><b>연령대</b><small>해당하는 연령대를 모두 골라 주세요.</small></div><div class="ct"><div class="choice">
+        <label class="chip"><input type="checkbox" data-cbind="age.20대">20대</label><label class="chip"><input type="checkbox" data-cbind="age.30대">30대</label><label class="chip"><input type="checkbox" data-cbind="age.40대">40대</label><label class="chip"><input type="checkbox" data-cbind="age.50대 이상">50대 이상</label></div></div></div>
+      <div class="row"><div class="lb"><b>성별 비율</b></div><div class="ct"><div class="choice">
+        <label class="chip"><input type="radio" name="c_gender" value="남성이 많음">남성이 많음</label><label class="chip"><input type="radio" name="c_gender" value="여성이 많음">여성이 많음</label><label class="chip"><input type="radio" name="c_gender" value="비슷함">비슷함</label></div></div></div>
+    </div>
+  </details>
+
+  <details class="acc" id="c-3">
+    <summary><span class="no">03</span><span class="ti"><b>현장 설비</b><small>정수기, 테이블, 조리 공간, 화기, 전기</small></span><span class="st" id="st-3"></span><span class="chev"></span></summary>
+    <div class="acc-b">
+      <div class="row"><div class="lb"><b>정수기</b></div><div class="ct"><div class="choice"><label class="chip"><input type="radio" name="c_water" value="있음">있음</label><label class="chip"><input type="radio" name="c_water" value="없음">없음</label></div></div></div>
+      <div class="row"><div class="lb"><b>케이터링 테이블</b><small>음식을 올릴 테이블이 현장에 있는지 알려주세요.</small></div><div class="ct">
+        <div class="choice"><label class="chip"><input type="radio" name="c_table" value="있음">있음</label><label class="chip"><input type="radio" name="c_table" value="없음">없음</label></div>
+        <div class="choice"><label class="chip"><input type="radio" name="c_cloth" value="테이블보 필요">테이블보 필요</label><label class="chip"><input type="radio" name="c_cloth" value="테이블보 불필요">테이블보 불필요</label></div></div></div>
+      <div class="row"><div class="lb"><b>조리 장소와 조리 테이블</b><small>행사장 근처에 음식을 준비할 공간과 테이블이 있는지 알려주세요.</small></div><div class="ct">
+        <div class="choice"><label class="chip"><input type="radio" name="c_cook" value="있음">있음</label><label class="chip"><input type="radio" name="c_cook" value="없음">없음</label></div>
+        <input type="text" id="c-cookMemo" data-cbind="cookMemo" placeholder="위치나 크기 (선택)">
+        <label class="file"><input class="sr" type="file" id="c-cook" accept="image/*" multiple data-cfile="cook"><span class="fbtn">조리 공간 사진 선택</span><span class="fn" id="fn-cook">여러 장 가능</span></label></div></div>
+      <div class="row"><div class="lb"><b>화기 사용</b><small>식사류는 현장 조리를 위해 가스 버너와 전기 오븐을 사용합니다.</small></div><div class="ct"><div class="choice"><label class="chip"><input type="radio" name="c_fire" value="가능">가능</label><label class="chip"><input type="radio" name="c_fire" value="오븐만 가능">오븐만 가능</label><label class="chip"><input type="radio" name="c_fire" value="불가">불가</label><label class="chip"><input type="radio" name="c_fire" value="확인 필요">확인 필요</label></div></div></div>
+      <div class="row"><div class="lb"><b>전기 사용량</b><small>식사류는 할로겐 워머와 전기 그릴을 써서 최소 2,000W가 유지되어야 합니다.</small></div><div class="ct"><div class="choice"><label class="chip"><input type="radio" name="c_power" value="2,000W 이상 가능">2,000W 이상 가능</label><label class="chip"><input type="radio" name="c_power" value="불가">불가</label><label class="chip"><input type="radio" name="c_power" value="확인 필요">확인 필요</label></div></div></div>
+    </div>
+  </details>
+
+  <details class="acc" id="c-4">
+    <summary><span class="no">04</span><span class="ti"><b>결제와 서류</b><small>입금 계좌, 드호 서류, 세금계산서</small></span><span class="st" id="st-4"></span><span class="chev"></span></summary>
+    <div class="acc-b">
+      <div class="row"><div class="lb"><b>입금 계좌와 드호 서류</b><small>사업자등록증과 통장사본은 눌러서 크게 보실 수 있습니다.</small></div><div class="ct">
+        <div class="acct"><div><small>입금 계좌</small><b class="num" id="acct-no">257-151926-04-011</b><span>IBK기업은행 · 예금주 주식회사 드호</span></div><button type="button" class="btn-ghost" id="acct-copy">계좌번호 복사</button></div>
+        <span class="note" id="acct-msg" style="margin:0" role="status"></span>
+        <div class="docs">
+          <button type="button" class="dcard" data-doc="biz"><img src="img/deho-biz.png" alt="" loading="lazy"><span><b>사업자등록증</b><span>주식회사 드호 · 크게 보기</span></span></button>
+          <button type="button" class="dcard" data-doc="bank"><img src="img/deho-bank.jpg" alt="" loading="lazy"><span><b>통장사본</b><span>IBK기업은행 · 크게 보기</span></span></button>
+        </div></div></div>
+      <div class="row"><div class="lb"><b>결제 방식</b><small>세금계산서를 받으실 때만 서류가 필요합니다.</small></div><div class="ct"><div class="choice"><label class="chip"><input type="radio" name="c_pay" value="세금계산서 발행">세금계산서 발행</label><label class="chip"><input type="radio" name="c_pay" value="카드 결제">카드 결제</label></div></div></div>
+      <div class="row" id="c-taxbox" hidden><div class="lb"><b>세금계산서 정보</b><small>귀사 사업자등록증과 계산서를 받을 메일, 발행 희망일을 알려주세요.</small></div><div class="ct">
+        <label class="file"><input class="sr" type="file" id="c-biz" accept="image/*,.pdf" data-cfile="biz"><span class="fbtn">사업자등록증 선택</span><span class="fn" id="fn-biz">이미지 또는 PDF</span></label>
+        <div class="grid g2"><label class="field"><span>계산서 받을 메일</span><input type="email" id="c-taxEmail" data-cbind="taxEmail"></label><label class="field"><span>발행 희망일</span><input type="date" id="c-taxDate" data-cbind="taxDate"></label></div></div></div>
+    </div>
+  </details>
+
+  <details class="acc" id="c-5">
+    <summary><span class="no">05</span><span class="ti"><b>로고와 센터피스</b><small>로고 파일, 센터피스 확인, 전달 사항</small></span><span class="st" id="st-5"></span><span class="chev"></span></summary>
+    <div class="acc-b">
+      <div class="row"><div class="lb"><b>로고 파일</b><small>보내주시면 전자액자와 로고 픽을 서비스로 준비해 드립니다. AI, PSD 파일을 권장하며, 자동 디자인 프로그램을 사용해 컬러와 디자인이 일부 달라질 수 있습니다.</small></div><div class="ct"><label class="file"><input class="sr" type="file" id="c-logo" accept=".ai,.psd,.pdf,.eps,.svg,image/*" data-cfile="logo"><span class="fbtn">로고 파일 선택</span><span class="fn" id="fn-logo">AI · PSD 권장</span></label></div></div>
+      <div class="row"><div class="lb"><b>센터피스</b><small>견적에서 고르신 컨셉입니다. 정하지 않으시면 담당 팀장이 공간에 맞춰 기획합니다.</small></div><div class="ct"><select id="c-center" data-bind="centerpiece" style="max-width:280px"></select></div></div>
+      <div class="row"><div class="lb"><b>전달 사항</b><small>출입 절차, 엘리베이터 사용 시간, 반입 제한 등</small></div><div class="ct"><textarea id="c-memo" data-cbind="memo"></textarea></div></div>
+    </div>
+  </details>
+
+  <button type="button" class="cta" id="c-submit">체크사항 보내기</button>
+
+  <section class="result" id="c-result" hidden>
+    <div id="c-pane"></div>
+    <p class="note" style="margin-top:18px">시안에서는 실제로 전송되지 않으며 첨부 파일도 올라가지 않습니다. 운영 단계에서는 이 내용이 드호 메일(deho@dehostyle.co.kr)과 접수 시트로 전달됩니다.</p>
+  </section>
+
+  <dialog class="dv" id="doc-view" aria-labelledby="dv-title"><div class="dv-h"><b id="dv-title"></b><button type="button" class="btn-ghost" id="dv-close">닫기</button></div><div class="dv-b"><img id="dv-img" alt=""></div></dialog>
+</div>
+
+<div class="bar" aria-hidden="true"><div><small>예상 합계 · 부가세 포함</small><b class="num" id="bar-total"></b></div><a href="#summary">견적 내역 보기</a></div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function(){
+'use strict';
+var D = window.DEHO, P = D.PRICE, won = D.won;
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function addDays(str, n){ var a = str.split('-').map(Number); var d = new Date(a[0], a[1]-1, a[2]+n); return ymd(d); }
+var TODAY = ymd(new Date());
+var WD = ['일','월','화','수','목','금','토'];
+function dateKo(str){ if(!str) return '미정'; var a = str.split('-').map(Number); var d = new Date(a[0], a[1]-1, a[2]); return a[0]+'년 '+a[1]+'월 '+a[2]+'일 ('+WD[d.getDay()]+')'; }
+function hourKo(h){ return pad(((h%24)+24)%24)+':00'; }
+
+var S = { pkg:'fingerB', people:80, days:1, date:addDays(TODAY,45), today:TODAY, start:18, end:21, region:'seoul', address:'', stairs:0,
+  sandwich:'basil', moodColor:'black', moodStyle:'luxury', customConcept:false, customText:'',
+  centerpiece:'reco', flowerMain:'none', flowerGuest:{}, logoPick:true, logoSign:'digital', macaron:0, sticker:false, stickerQty:100, cup:false,
+  cateringTables:1, tablecloths:0, servers:0, cleaning:false, dishes:{}, photo:false, video:false, rental:{}, consult:{}, request:'',
+  company:'', name:'', tel:'', email:'', agree:false, boxRequest:false };
+
+var MOOD_COLOR = [{id:'black', name:'블랙', note:'블랙 테이블보', img:'img/mood-black.jpg'}, {id:'white', name:'화이트', note:'화이트 테이블보', img:'img/mood-white.jpg'}];
+var MOOD_STYLE = [{id:'modern', en:'Modern', name:'모던', note:'장식을 줄인 단색 기물과 직선적인 플레이트'}, {id:'luxury', en:'Luxury', name:'럭셔리', note:'골드 기물과 크리스탈 캔들홀더'}, {id:'natural', en:'Natural', name:'내츄럴', note:'우드 보드와 그린 소재'}];
+var CP_RECO = { luxury:['cp01'], natural:['cp03','cp09'], modern:['reco'] };
+var SANDWICH = [{id:'basil', name:'바질 토마토 크림치즈 크로아상'}, {id:'jambon', name:'미니 크로아상 잠봉뵈르'}];
+var SIGN = [{id:'digital', name:'전자액자'}, {id:'frame', name:'일반액자'}, {id:'none', name:'사용 안 함'}];
+
+/* ---------- 정적 목록 그리기 ---------- */
+function stepper(key, label, min, step){
+  return '<span class="stp"><button type="button" data-step="-'+step+'" data-for="'+key+'" aria-label="'+esc(label)+' 줄이기">−</button>'+
+    '<input type="number" id="q-'+key.replace('.','-')+'" min="'+min+'" step="1" inputmode="numeric" data-bind="'+key+'" data-type="int" aria-label="'+esc(label)+' 수량">'+
+    '<button type="button" data-step="'+step+'" data-for="'+key+'" aria-label="'+esc(label)+' 늘리기">+</button></span>';
+}
+function build(){
+  var hs = '', he = '';
+  for (var h = 6; h <= 23; h++) hs += '<option value="'+h+'">'+hourKo(h)+'</option>';
+  for (var k = 1; k <= 24; k++) he += '<option value="'+k+'">'+(k === 24 ? '24:00' : hourKo(k))+'</option>';
+  $('#f-start').innerHTML = hs; $('#f-end').innerHTML = he;
+  $('#f-region').innerHTML = P.regions.map(function(r){ return '<option value="'+r.id+'">'+esc(r.label)+(r.fee ? ' (+'+won(r.fee)+')' : r.fee === null ? ' (상담 후 확정)' : '')+'</option>'; }).join('');
+  $('#f-date').min = TODAY;
+
+  $('#pkg-list').innerHTML = P.categories.map(function(c){
+    var opts = P.packages.filter(function(p){ return p.cat === c.id; }).map(function(p){
+      return '<label class="opt"><input type="radio" name="pkg" value="'+p.id+'"><span class="dot"></span><span><b>'+esc(p.name)+'</b><span class="d">'+esc(p.desc)+'</span></span><span class="p num">'+won(p.price)+'<small>1인 · '+p.kinds+'종</small></span></label>';
+    }).join('');
+    return '<div class="cat"><figure><img src="'+c.img+'" alt="'+esc(c.ko)+' 케이터링 연출 사진" loading="lazy"><figcaption>'+esc(c.name)+'<small>'+esc(c.ko)+'</small></figcaption></figure><div class="opts">'+opts+'</div></div>';
+  }).join('');
+
+  $('#mood-color').innerHTML = MOOD_COLOR.map(function(m){
+    return '<label class="tile"><input type="radio" name="moodColor" value="'+m.id+'"><span class="ck">✓</span><span class="ph"><img src="'+m.img+'" alt="'+esc(m.name)+' 무드 예시" loading="lazy"></span><span class="tx"><b>'+esc(m.name)+'</b><span>'+esc(m.note)+'</span></span></label>';
+  }).join('');
+  $('#mood-style').innerHTML = MOOD_STYLE.map(function(m){
+    return '<label class="tile text"><input type="radio" name="moodStyle" value="'+m.id+'"><span class="ck">✓</span><span class="tx"><i>'+m.en+'</i><b>'+esc(m.name)+'</b><span>'+esc(m.note)+'</span></span></label>';
+  }).join('');
+
+  $('#cp-list').innerHTML = P.centerpieces.map(function(c){
+    var ph = c.img ? '<span class="ph"><img src="'+c.img+'" alt="조화 센터피스 '+esc(c.name)+' 컨셉" loading="lazy"></span>' : '<span class="ph" style="display:grid;place-items:center"><span style="font-family:var(--display);font-style:italic;color:var(--gold);font-size:22px">D</span></span>';
+    return '<label class="tile" data-cp="'+c.id+'"><input type="radio" name="centerpiece" value="'+c.id+'"><span class="ck">✓</span>'+ph+'<span class="tx"><b>'+esc(c.name)+'</b><span>'+(c.note ? esc(c.note) : '조화 · 기본 제공')+'</span></span></label>';
+  }).join('');
+
+  $('#fl-main').innerHTML = '<label class="tile text"><input type="radio" name="flowerMain" value="none"><span class="ck">✓</span><span class="tx"><i>None</i><b>생화 없음</b><span>조화 센터피스만 사용</span></span></label>' +
+    P.flowerMain.map(function(f){
+      return '<label class="tile"><input type="radio" name="flowerMain" value="'+f.id+'"><span class="ck">✓</span><span class="ph"><img src="'+f.img+'" alt="생화 '+esc(f.name)+' 예시" loading="lazy"></span><span class="tx"><b>'+esc(f.name)+'</b><span class="num">'+(f.price === null ? won(f.from)+'부터 · 상담 후 확정' : won(f.price))+'</span></span></label>';
+    }).join('');
+  $('#fl-guest').innerHTML = P.flowerGuest.map(function(f){
+    return '<div class="qty"><div class="nm"><b>'+esc(f.name)+'</b><span>게스트 테이블 1개당</span></div><span class="u num">'+won(f.price)+'</span>'+stepper('flowerGuest.'+f.id, '생화 '+f.name, 0, 1)+'</div>';
+  }).join('');
+
+  $('#sign-choice').innerHTML = SIGN.map(function(o){ return '<label class="chip"><input type="radio" name="logoSign" value="'+o.id+'">'+esc(o.name)+'</label>'; }).join('');
+  $('#dish-list').innerHTML = P.dishes.map(function(d){
+    return '<div class="qty"><div class="nm"><b>'+esc(d.name)+'</b></div><span class="u num">개당 '+won(d.price)+'</span>'+stepper('dishes.'+d.id, d.name, 0, 10)+'</div>';
+  }).join('');
+  $('#rental-list').innerHTML = P.rental.map(function(r){
+    return '<div class="qty"><div class="nm"><b>'+esc(r.name)+'</b></div><span class="u num">개당 '+won(r.price)+'</span>'+stepper('rental.'+r.id, r.name, 0, r.id.indexOf('chair') === 0 ? 10 : 1)+'</div>';
+  }).join('');
+  $('#consult-list').innerHTML = P.consultOptions.map(function(o){
+    return '<label class="toggle"><input type="checkbox" data-bind="consult.'+o.id+'" data-type="bool"><span class="tt"><b>'+esc(o.name)+'</b><span>'+esc(o.note)+'</span></span><span class="pr c">상담</span></label>';
+  }).join('');
+}
+
+/* ---------- 상태 읽기/쓰기 ---------- */
+function getK(key){ var p = key.split('.'); return p.length === 2 ? (S[p[0]] || {})[p[1]] : S[key]; }
+function setK(key, v){ var p = key.split('.'); if (p.length === 2) { if (!S[p[0]]) S[p[0]] = {}; S[p[0]][p[1]] = v; } else S[key] = v; }
+function syncInputs(){
+  $$('[data-bind]').forEach(function(el){
+    var v = getK(el.getAttribute('data-bind'));
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (document.activeElement !== el) el.value = (v == null ? (el.getAttribute('data-type') === 'int' ? 0 : '') : v);
+  });
+  ['pkg','moodColor','moodStyle','centerpiece','flowerMain','logoSign','sandwich'].forEach(function(n){
+    $$('input[name="'+n+'"]').forEach(function(r){ r.checked = (r.value === String(S[n])); });
+  });
+}
+
+/* ---------- 화면 갱신 ---------- */
+function renderMenu(){
+  var p = D.find(P.packages, S.pkg), box = $('#pkg-menu');
+  if (!p) { box.innerHTML = ''; return; }
+  var cols = p.menu.map(function(g){ return '<div><h4>'+g[0]+'</h4><ul>'+g[1].map(function(i){ return '<li>'+esc(i)+'</li>'; }).join('')+'</ul></div>'; }).join('');
+  var sw = p.sandwich ? '<p class="note" style="margin:6px 0 8px">샌드위치는 2종 중 한 가지를 골라주세요.</p><div class="choice">'+SANDWICH.map(function(o){ return '<label class="chip"><input type="radio" name="sandwich" value="'+o.id+'"'+(S.sandwich === o.id ? ' checked' : '')+'>'+esc(o.name)+'</label>'; }).join('')+'</div>' : '';
+  var dn = p.dinner ? '<p class="note" style="margin:2px 0 16px">식사류는 현장 조리를 위해 화기(가스 버너)와 전기 2,000W 이상이 필요합니다. 예약 확정 후 체크사항에서 다시 확인합니다.</p>' : '';
+  box.innerHTML = '<h3>'+esc(p.name)+' 구성</h3><span style="color:var(--mute);font-size:13px">메뉴는 계절과 행사 성격에 따라 일부 달라질 수 있습니다.</span><div class="cols">'+cols+'</div>'+sw+dn;
+}
+function renderSummary(r){
+  var html = '', last = '';
+  if (!r.lines.length) html = '<p class="note" style="margin:16px 0">패키지와 인원을 입력하면 견적이 계산됩니다.</p>';
+  r.lines.forEach(function(l){
+    if (l.group !== last) { html += '<div class="grp">'+esc(l.group)+'</div>'; last = l.group; }
+    html += '<div class="ln"><span>'+esc(l.label)+(l.detail ? '<small>'+esc(l.detail)+'</small>' : '')+'</span>'+
+      (l.amount === null ? '<span class="a c">상담 후 확정</span>' : '<span class="a num">'+won(l.amount)+'</span>')+'</div>';
+  });
+  if (r.days > 1 && r.lines.length) html += '<div class="grp">일수</div><div class="ln"><span>1일 합계 × '+r.days+'일<small>1일 '+won(r.dayBase)+' · 모든 항목을 일수만큼 계산</small></span><span class="a num">'+won(r.dayBase * r.days)+'</span></div>';
+  $('#sum-lines').innerHTML = html;
+  $('#sum-supply').textContent = won(r.supply); $('#sum-vat').textContent = won(r.vat);
+  $('#sum-total').textContent = won(r.total); $('#bar-total').textContent = won(r.total);
+  $('#sum-fine').textContent = (r.days > 1 ? '2일 이상 행사는 모든 항목을 일수만큼 계산했으며, 상담 후 조정될 수 있습니다. ' : '') + (r.meta.hasConsult ? '상담 후 확정 항목은 합계에 포함되지 않았습니다. ' : '') + '자동으로 계산한 예상 금액이며, 담당자 확인 후 확정 견적서를 보내드립니다.';
+  var n = '';
+  r.notices.forEach(function(x){
+    if (x.type === 'min') n += '<div class="ntc">'+esc(x.text)+'<div class="acts"><button type="button" data-act="adjust">인원 · 패키지 조정하기</button><button type="button" data-act="box" aria-pressed="'+(S.boxRequest ? 'true' : 'false')+'">박스 케이터링 상담 요청'+(S.boxRequest ? ' ✓' : '')+'</button></div></div>';
+    else if (x.type === 'minOff') n += '<div class="ntc soft">'+esc(x.text)+'</div>';
+  });
+  $('#sum-notices').innerHTML = n;
+}
+function update(){
+  S.people = Math.max(0, Math.floor(Number(S.people) || 0));
+  if (S.sticker && (!S.stickerQty || S.stickerQty < P.stickerMin) && document.activeElement !== $('#q-stickerQty')) S.stickerQty = Math.max(P.stickerMin, S.people);
+  var r = D.calc(S);
+  /* 일정에 따른 선택 제한 */
+  var cup = $('#f-cup'), st = $('#f-sticker');
+  cup.disabled = !r.meta.cupAllowed; st.disabled = !r.meta.stickerAllowed;
+  if (!r.meta.cupAllowed && S.cup) { S.cup = false; r = D.calc(S); }
+  if (!r.meta.stickerAllowed && S.sticker) { S.sticker = false; r = D.calc(S); }
+  var bn = [];
+  if (!r.meta.cupAllowed) bn.push('컵 프린팅은 행사 3주 전까지 주문할 수 있어 이번 일정에는 선택할 수 없습니다.' + (r.meta.stickerAllowed ? ' 로고 스티커를 권합니다.' : ''));
+  if (!r.meta.stickerAllowed) bn.push('로고 스티커는 행사 7일 전까지 주문할 수 있어 이번 일정에는 선택할 수 없습니다.');
+  $('#n-brand').hidden = !bn.length; $('#n-brand').textContent = bn.join(' ');
+  $('#sticker-box').hidden = !S.sticker;
+  syncInputs();
+  /* 클리닝피 필수 */
+  var cl = $('#f-cleaning');
+  if (r.meta.cleaningForced) { cl.checked = true; cl.disabled = true; $('#cleaning-note').textContent = '디너 50인 이상이라 필수로 포함됩니다'; }
+  else { cl.disabled = false; cl.checked = !!S.cleaning; $('#cleaning-note').textContent = '원탁 테이블 등 행사장 정리. 디너 50인 이상은 필수입니다'; }
+  $('#server-reco').textContent = r.meta.serverReco > 0 ? '30명당 1명을 권장합니다. 이번 행사 권장 ' + r.meta.serverReco + '명' : '행사 내내 상주하는 서빙 인력';
+  /* 시간 안내 */
+  var tn = [];
+  if (r.meta.eventHours > 0) tn.push('행사 ' + r.meta.eventHours + '시간');
+  if (r.meta.overtimeH > 0) tn.push('기본 3시간을 ' + r.meta.overtimeH + '시간 넘어 초과 비용이 붙습니다');
+  if (r.meta.nightH > 0) tn.push('세팅·철수 시간 중 ' + r.meta.nightH + '시간이 야간(오후 9시~오전 9시)에 걸립니다');
+  $('#n-time').textContent = tn.join(' · ');
+  /* 생화 · 렌탈 안내 */
+  var fn = r.notices.filter(function(x){ return x.type === 'flowerMin'; })[0];
+  $('#n-flower').hidden = !fn; $('#n-flower').textContent = fn ? fn.text : '';
+  $('#n-rental').hidden = !r.lines.some(function(l){ return l.group === '렌탈'; });
+  $('#custom-box').hidden = !S.customConcept;
+  /* 무드에 맞는 센터피스 추천 표시 */
+  var rec = CP_RECO[S.moodStyle] || [];
+  $$('#cp-list .tile').forEach(function(t){
+    var old = $('.rec', t); if (old) old.remove();
+    if (rec.indexOf(t.getAttribute('data-cp')) >= 0) { var b = document.createElement('span'); b.className = 'rec'; b.textContent = '추천'; t.appendChild(b); }
+  });
+  var dp = D.dishPreset(S.pkg, S.people), per = (dp.dinner * 2500 + dp.glass * 2500 + dp.cutlery * 2000) / Math.max(1, S.people);
+  $('#dish-preset-note').textContent = S.people > 0 ? '식사 접시 2 · 커틀러리 1 · 잔 ' + (dp.glass / Math.max(1, S.people)) + ' = 1인 ' + won(per) : '';
+  renderSummary(r);
+  return r;
+}
+
+/* ---------- 결과: 제안서 + 담당자 목록 ---------- */
+function selectionRows(){
+  var p = D.find(P.packages, S.pkg), rows = [];
+  var mc = D.find(MOOD_COLOR, S.moodColor), ms = D.find(MOOD_STYLE, S.moodStyle), cp = D.find(P.centerpieces, S.centerpiece);
+  rows.push(['패키지', p ? p.name + ' · ' + S.people + '명' : '미선택']);
+  if (p && p.sandwich) rows.push(['샌드위치', (D.find(SANDWICH, S.sandwich) || {}).name || '']);
+  rows.push(['무드', (mc ? mc.name : '') + ' · ' + (ms ? ms.name : '') + (S.customConcept ? ' / 특정 컨셉 요청: ' + (S.customText || '내용 미입력') : '')]);
+  rows.push(['조화 센터피스', cp ? cp.name + (cp.id === 'reco' ? ' (담당 팀장 기획)' : ' 컨셉') : '']);
+  var br = [];
+  if (S.logoPick) br.push('디저트 로고 픽');
+  if (S.logoSign !== 'none') br.push('테이블 로고 사인(' + (D.find(SIGN, S.logoSign) || {}).name + ')');
+  rows.push(['기본 브랜딩', br.length ? br.join(', ') : '사용 안 함']);
+  return rows;
+}
+function buildResult(r){
+  var p = D.find(P.packages, S.pkg), cp = D.find(P.centerpieces, S.centerpiece), region = D.find(P.regions, S.region);
+  var endLabel = (S.end <= S.start ? '익일 ' : '') + (S.end === 24 ? '24:00' : hourKo(S.end));
+  var kv = [['고객사', S.company + (S.name ? ' · ' + S.name + ' 님' : '')], ['행사일', dateKo(S.date) + (S.days > 1 ? ' 부터 ' + S.days + '일' : '')], ['시간', hourKo(S.start) + ' ~ ' + endLabel + ' (' + r.meta.eventHours + '시간)'], ['인원', S.people + '명'], ['장소', (region ? region.label : '') + (S.address ? ' · ' + S.address : '')]];
+  var sel = selectionRows();
+  var rowsHtml = r.lines.map(function(l){
+    return '<tr><td>'+esc(l.label)+(l.detail ? '<small>'+esc(l.detail)+'</small>' : '')+'</td><td class="num'+(l.amount === null ? ' c' : '')+'">'+(l.amount === null ? '상담 후 확정' : won(l.amount))+'</td></tr>';
+  }).join('');
+  if (r.days > 1) rowsHtml += '<tr><td>1일 합계 × '+r.days+'일<small>1일 '+won(r.dayBase)+' · 모든 항목을 일수만큼 계산</small></td><td class="num">'+won(r.dayBase * r.days)+'</td></tr>';
+  var menu = p ? p.menu.map(function(g){ return '<b style="font-weight:500">'+g[0]+'</b> ' + g[1].map(esc).join(', '); }).join('<br>') : '';
+  var c = '<article class="doc"><div class="dh"><div><span class="mark">DEHO STYLE</span><h3>케이터링 예상 견적 제안서</h3></div><div class="r">작성일 '+dateKo(TODAY)+'<br>제안 번호 DH-'+TODAY.slice(2).replace(/-/g,'')+'-시안</div></div>'+
+    '<h4>행사 개요</h4><dl class="kv">'+kv.map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'; }).join('')+'</dl>'+
+    '<h4>선택하신 구성</h4><dl class="kv">'+sel.map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'; }).join('')+'</dl>'+
+    (cp && cp.img ? '<img class="thumb" src="'+cp.img+'" alt="선택한 조화 센터피스 '+esc(cp.name)+'">' : '')+
+    (menu ? '<h4>메뉴</h4><p style="margin:0;color:var(--mute);font-size:13.5px;line-height:1.9">'+menu+'</p>' : '')+
+    '<h4>예상 견적</h4><table class="tbl"><tbody>'+rowsHtml+
+    '<tr class="sum"><td>공급가액</td><td class="num">'+won(r.supply)+'</td></tr><tr class="sum"><td>부가세 10%</td><td class="num">'+won(r.vat)+'</td></tr>'+
+    '<tr class="tot"><td>합계</td><td class="num">'+won(r.total)+'</td></tr></tbody></table>'+
+    '<h4>안내</h4><ul class="plain">'+
+    (r.days > 1 ? '<li>2일 이상 행사는 모든 항목을 일수만큼 계산했으며, 상담 후 조정될 수 있습니다.</li>' : '')+
+    (r.meta.hasConsult ? '<li>상담 후 확정 항목은 합계에 포함되지 않았습니다. 담당자가 확인해 따로 안내해 드립니다.</li>' : '')+
+    '<li>자동으로 계산한 예상 금액이며, 담당자 확인 후 확정 견적서를 보내드립니다.</li>'+
+    '<li>기본 서비스 시간은 3시간이며, 행사 2~3시간 전에 도착해 세팅합니다.</li>'+
+    '<li>예약은 행사 최소 1주일 전까지 부탁드립니다.</li>'+
+    (S.request ? '<li>요청 사항: '+esc(S.request)+'</li>' : '')+
+    '</ul><h4>문의</h4><p style="margin:0;color:var(--mute);font-size:13.5px">02-3416-0069 · deho@dehostyle.co.kr</p></article>';
+  $('#pane-c').innerHTML = c;
+
+  var head = (S.company || '기업명 미입력') + ' · ' + (p ? p.name : '') + ' ' + S.people + '명 · ' + dateKo(S.date) + ' ' + hourKo(S.start) + '~' + endLabel + ' · ' + (region ? region.label : '');
+  var s = '<article class="doc"><div class="dh"><div><span class="mark">DEHO STYLE</span><h3>담당자 확인 목록</h3></div><div class="r">접수 '+dateKo(TODAY)+'<br>예상 합계 '+won(r.total)+' (부가세 포함)</div></div>'+
+    '<p style="margin:0">'+esc(head)+'</p>'+
+    '<p style="margin:6px 0 0;color:var(--mute);font-size:13.5px">'+esc((S.name || '담당자 미입력') + ' · ' + (S.tel || '연락처 미입력') + (S.email ? ' · ' + S.email : ''))+'</p>'+
+    '<div class="flag-h"><b>상담이 필요한 항목</b><span>'+r.consult.length+'건</span></div>'+
+    (r.consult.length ? r.consult.map(function(x){ return '<p class="flag">'+esc(x)+'</p>'; }).join('') : '<p class="note">금액을 따로 정해야 하는 항목이 없습니다.</p>')+
+    '<div class="flag-h"><b>드호에서 다시 확인할 항목</b><span>'+r.recheck.length+'건</span></div>'+
+    (r.recheck.length ? r.recheck.map(function(x){ return '<p class="flag re">'+esc(x)+'</p>'; }).join('') : '<p class="note">추가로 확인할 항목이 없습니다.</p>')+
+    (S.request ? '<div class="flag-h"><b>고객 요청 사항</b></div><p style="margin:0;color:var(--mute)">'+esc(S.request)+'</p>' : '')+
+    '<p style="margin-top:26px"><button type="button" class="btn-ghost" id="copy-staff">목록 복사하기</button> <span class="note" id="copy-msg" style="margin-left:8px"></span></p></article>';
+  $('#pane-s').innerHTML = s;
+  var plain = '[드호 견적 접수] ' + head + '\n예상 합계 ' + won(r.total) + ' (부가세 포함)\n\n■ 상담 필요 ' + r.consult.length + '건\n' + (r.consult.map(function(x){ return '- ' + x; }).join('\n') || '- 없음') + '\n\n■ 드호 확인 ' + r.recheck.length + '건\n' + (r.recheck.map(function(x){ return '- ' + x; }).join('\n') || '- 없음') + (S.request ? '\n\n■ 고객 요청\n' + S.request : '');
+  $('#copy-staff').addEventListener('click', function(){
+    var m = $('#copy-msg');
+    try { navigator.clipboard.writeText(plain).then(function(){ m.textContent = '복사했습니다.'; }, function(){ m.textContent = '복사가 막혀 있습니다. 목록을 직접 드래그해 복사해 주세요.'; }); }
+    catch (e) { m.textContent = '복사가 막혀 있습니다. 목록을 직접 드래그해 복사해 주세요.'; }
+  });
+}
+function showTab(which){
+  $('#tab-c').setAttribute('aria-selected', which === 'c'); $('#tab-s').setAttribute('aria-selected', which === 's');
+  $('#pane-c').hidden = which !== 'c'; $('#pane-s').hidden = which !== 's';
+}
+
+/* ---------- 이벤트 ---------- */
+function onField(el){
+  var key = el.getAttribute('data-bind'), type = el.getAttribute('data-type'), v;
+  if (type === 'bool') v = el.checked;
+  else if (type === 'int') { v = Math.floor(Number(el.value)); if (!isFinite(v) || v < 0) v = 0; }
+  else v = el.value;
+  setK(key, v);
+  if (key === 'start') { S.end = Math.min(24, v + 3); }
+  if (key === 'sticker' && v) S.stickerQty = Math.max(P.stickerMin, S.people);
+}
+document.addEventListener('input', function(e){
+  var el = e.target;
+  if (el.matches('[data-bind]') && el.type !== 'checkbox') { onField(el); update(); }
+});
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if (el.matches('[data-bind]')) { onField(el); update(); return; }
+  if (el.type === 'radio' && el.name && el.name.indexOf('c_') !== 0) {
+    S[el.name] = el.value;
+    if (el.name === 'pkg') renderMenu();
+    update();
+  }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-step')) {
+    var key = b.getAttribute('data-for'), inp = $('[data-bind="'+key+'"]'), min = Number(inp.min) || 0;
+    var cur = Number(getK(key)) || 0, next = Math.max(min, cur + Number(b.getAttribute('data-step')));
+    setK(key, next); inp.value = next; update(); return;
+  }
+  if (b.id === 'dish-preset') { S.dishes = D.dishPreset(S.pkg, S.people); update(); return; }
+  if (b.getAttribute('data-act') === 'adjust') { $('#s-event').scrollIntoView(); $('#f-people').focus(); return; }
+  if (b.getAttribute('data-act') === 'box') { S.boxRequest = !S.boxRequest; update(); return; }
+  if (b.id === 'tab-c') { showTab('c'); return; }
+  if (b.id === 'tab-s') { showTab('s'); return; }
+  if (b.id === 'submit') {
+    var miss = [];
+    if (!S.pkg) miss.push('패키지'); if (!(S.people > 0)) miss.push('인원'); if (!S.date) miss.push('행사일');
+    if (!S.company.trim()) miss.push('기업명'); if (!S.tel.trim()) miss.push('연락처');
+    var err = $('#err');
+    if (miss.length) { err.textContent = miss.join(', ') + '을(를) 입력해 주세요.'; return; }
+    if (!S.agree) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+    err.textContent = '';
+    var r = update(); buildResult(r); showTab('c');
+    $('#result').hidden = false; $('#result').scrollIntoView();
+  }
+});
+
+/* ---------- Step 2: 예약 확정 후 체크사항 ---------- */
+var C = { parking:'', arrive:'', age:{}, gender:'', water:'', table:'', cloth:'', cook:'', cookMemo:'', fire:'', power:'', pay:'', taxEmail:'', taxDate:'', memo:'', files:{ photos:[], cook:[], biz:[], logo:[] } };
+function buildCheck(){
+  var o = '<option value="">선택해 주세요</option>';
+  for (var h = 5; h <= 22; h++) o += '<option value="'+h+'">'+hourKo(h)+'부터 가능</option>';
+  $('#c-arrive').innerHTML = o;
+  $('#c-center').innerHTML = P.centerpieces.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+(c.id === 'reco' ? ' (담당 팀장 기획)' : '')+'</option>'; }).join('');
+}
+function renderCheckEvent(){
+  var p = D.find(P.packages, S.pkg), region = D.find(P.regions, S.region);
+  $('#c-event').textContent = [dateKo(S.date), hourKo(S.start)+'~'+(S.end === 24 ? '24:00' : hourKo(S.end)), (p ? p.name : '패키지 미선택')+' '+S.people+'명', (region ? region.label : '')].join(' · ');
+}
+var FILE_HINT = { photos:'여러 장 가능', cook:'여러 장 가능', biz:'이미지 또는 PDF', logo:'AI · PSD 권장' };
+function checkStatus(){
+  var ages = Object.keys(C.age).filter(function(k){ return C.age[k]; }).length;
+  var tax = C.pay === '세금계산서 발행';
+  var s = {
+    1: [C.parking, C.arrive !== '', C.files.photos.length],
+    2: [ages, C.gender],
+    3: [C.water, C.table, C.cook, C.fire, C.power],
+    4: tax ? [C.pay, C.files.biz.length, C.taxEmail, C.taxDate] : [C.pay],
+    5: [C.files.logo.length]
+  };
+  Object.keys(s).forEach(function(k){
+    var n = s[k].filter(Boolean).length, m = s[k].length, el = $('#st-'+k);
+    el.textContent = (k === '5') ? (n ? '로고 첨부됨' : '로고 미첨부') : (n === m ? '입력 완료' : n+' / '+m+' 입력');
+    el.className = 'st' + (n === m ? ' done' : '');
+  });
+}
+function showView(){
+  var v = (location.hash === '#check') ? 'check' : 'quote';
+  $('#view-quote').hidden = v !== 'quote'; $('#view-check').hidden = v !== 'check';
+  var bar = $('.bar'); if (bar) bar.style.display = v === 'quote' ? '' : 'none';
+  if (v === 'quote') { $('#nav-quote').setAttribute('aria-current','page'); $('#nav-check').removeAttribute('aria-current'); }
+  else { $('#nav-check').setAttribute('aria-current','page'); $('#nav-quote').removeAttribute('aria-current'); renderCheckEvent(); syncInputs(); checkStatus(); }
+}
+window.addEventListener('hashchange', function(){ var hs = location.hash; if (hs === '#check' || hs === '#quote') { showView(); window.scrollTo({ top: $('.hero').offsetHeight, behavior: 'instant' }); } });
+function setC(key, v){ var p = key.split('.'); if (p.length === 2) C[p[0]][p[1]] = v; else C[key] = v; }
+document.addEventListener('input', function(e){ var el = e.target; if (el.matches('[data-cbind]') && el.type !== 'checkbox') { setC(el.getAttribute('data-cbind'), el.value); checkStatus(); } });
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if (el.matches('[data-cbind]')) { setC(el.getAttribute('data-cbind'), el.type === 'checkbox' ? el.checked : el.value); checkStatus(); return; }
+  if (el.matches('[data-cfile]')) {
+    var k = el.getAttribute('data-cfile'), fn = $('#fn-'+k); C.files[k] = Array.prototype.map.call(el.files || [], function(f){ return f.name; });
+    fn.textContent = C.files[k].length ? C.files[k].join(', ') : FILE_HINT[k]; fn.className = 'fn' + (C.files[k].length ? ' on' : ''); checkStatus(); return;
+  }
+  if (el.type === 'radio' && el.name.indexOf('c_') === 0) { C[el.name.slice(2)] = el.value; if (el.name === 'c_pay') $('#c-taxbox').hidden = el.value !== '세금계산서 발행'; checkStatus(); }
+});
+/* 드호 서류 보기 · 계좌번호 복사 */
+var DOCS = { biz: ['사업자등록증', 'img/deho-biz.png'], bank: ['통장사본', 'img/deho-bank.jpg'] };
+document.addEventListener('click', function(e){
+  var dlg = $('#doc-view'), card = e.target.closest('[data-doc]');
+  if (card) { var d = DOCS[card.getAttribute('data-doc')]; $('#dv-title').textContent = '주식회사 드호 ' + d[0]; $('#dv-img').src = d[1]; $('#dv-img').alt = '주식회사 드호 ' + d[0]; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); return; }
+  if (e.target.id === 'dv-close' || e.target === dlg) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); return; }
+  if (e.target.id === 'acct-copy') {
+    var m = $('#acct-msg'), digits = $('#acct-no').textContent.replace(/[^0-9]/g, '');
+    var fail = function(){ m.textContent = '복사가 막혀 있습니다. 계좌번호를 길게 눌러 직접 복사해 주세요.'; };
+    try { navigator.clipboard.writeText(digits).then(function(){ m.textContent = '계좌번호를 복사했습니다. 숫자만 복사되어 은행 앱에 바로 붙여 넣을 수 있습니다.'; }, fail); } catch (err) { fail(); }
+  }
+});
+function checkResult(){
+  var p = D.find(P.packages, S.pkg), dinner = !!(p && p.dinner), warn = [], miss = [], rows = [];
+  var ages = Object.keys(C.age).filter(function(k){ return C.age[k]; });
+  function add(label, v){ rows.push([label, v || '미입력']); if (!v) miss.push(label); }
+  add('주차 위치', C.parking);
+  add('세팅 도착 가능 시간', C.arrive !== '' ? hourKo(Number(C.arrive))+'부터' : '');
+  add('장소 사진', C.files.photos.length ? C.files.photos.length+'장 첨부' : '');
+  add('연령대', ages.join(', ')); add('성별 비율', C.gender);
+  add('정수기', C.water); add('케이터링 테이블', C.table ? C.table+(C.cloth ? ' · '+C.cloth : '') : '');
+  add('조리 장소·테이블', C.cook ? C.cook+(C.cookMemo ? ' · '+C.cookMemo : '') : '');
+  rows.push(['조리 공간 사진', C.files.cook.length ? C.files.cook.length+'장 첨부' : '미첨부']);
+  add('화기 사용', C.fire); add('전기 사용량', C.power); add('결제 방식', C.pay);
+  if (C.pay === '세금계산서 발행') { add('사업자등록증', C.files.biz.length ? '첨부됨' : ''); add('계산서 메일', C.taxEmail); add('발행 희망일', C.taxDate ? dateKo(C.taxDate) : ''); }
+  rows.push(['로고 파일', C.files.logo.length ? C.files.logo.join(', ') : '미첨부']);
+  var cp = D.find(P.centerpieces, S.centerpiece); rows.push(['센터피스', cp ? cp.name : '']);
+  if (C.memo) rows.push(['전달 사항', C.memo]);
+  /* 주의 항목 */
+  if (C.arrive !== '') {
+    var need = dinner ? P.setupHoursDinner : P.setupHours, gap = Number(S.start) - Number(C.arrive);
+    if (gap < need) warn.push('세팅 시간이 부족합니다. 도착 가능 '+hourKo(Number(C.arrive))+', 행사 시작 '+hourKo(S.start)+' (필요 '+need+'시간, 확보 '+Math.max(0, gap)+'시간). 고객과 협의하세요.');
+  }
+  if (C.fire === '오븐만 가능') warn.push(dinner ? '화기는 오븐만 사용할 수 있습니다. 가스 버너로 조리하는 메뉴를 조정하세요.' : '화기는 오븐만 사용할 수 있습니다. 버너가 필요한 메뉴가 있는지 확인하세요.');
+  if (C.fire === '불가') warn.push(dinner ? '화기 사용이 불가합니다. 식사류 현장 조리가 어려우니 메뉴 구성을 조정하세요.' : '화기 사용이 불가합니다. 가열이 필요한 메뉴가 있는지 확인하세요.');
+  if (C.power === '불가') warn.push(dinner ? '전기 2,000W 확보가 불가합니다. 워머와 그릴을 쓸 수 없으니 대안을 준비하세요.' : '전기 2,000W 확보가 불가합니다. 전기 기물 사용 여부를 확인하세요.');
+  if (C.fire === '확인 필요' || C.power === '확인 필요') warn.push('화기 또는 전기 사용 여부를 고객이 아직 확인하지 못했습니다. 행사 전에 다시 확인하세요.');
+  if (C.water === '없음') warn.push('정수기가 없습니다. 음료용 물을 준비하세요.');
+  if (C.cook === '없음') warn.push('조리 공간과 조리 테이블이 없습니다. 조리 테이블을 가져가야 합니다.');
+  if (C.table === '없음' && !(S.cateringTables > 0)) warn.push('현장에 케이터링 테이블이 없는데 견적에 테이블이 빠져 있습니다. 테이블(개당 '+won(P.cateringTable)+')을 추가 안내하세요.');
+  if (C.table === '있음' && C.cloth === '테이블보 필요' && !(S.tablecloths > 0)) warn.push('테이블보가 필요한데 견적에 빠져 있습니다. 테이블보 대여(개당 '+won(P.tablecloth)+')를 추가 안내하세요.');
+  var brand = S.logoPick || (S.logoSign && S.logoSign !== 'none') || S.macaron > 0 || S.sticker || S.cup;
+  if (brand && !C.files.logo.length) warn.push('로고 브랜딩이 있는데 로고 파일이 첨부되지 않았습니다.');
+  return { rows: rows, warn: warn, miss: miss };
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b || b.id !== 'c-submit') return;
+  var r = checkResult(), p = D.find(P.packages, S.pkg);
+  var head = (S.company || '기업명 미입력')+' · '+dateKo(S.date)+' '+hourKo(S.start)+' · '+(p ? p.name : '')+' '+S.people+'명';
+  var html = '<article class="doc"><div class="dh"><div><span class="mark">DEHO STYLE</span><h3>행사 준비 체크 결과</h3></div><div class="r">담당자용 · 드호 내부<br>접수 '+dateKo(TODAY)+'</div></div><p style="margin:0">'+esc(head)+'</p>'+
+    '<div class="flag-h"><b>주의할 항목</b><span>'+r.warn.length+'건</span></div>'+(r.warn.length ? r.warn.map(function(x){ return '<p class="flag warn">'+esc(x)+'</p>'; }).join('') : '<p class="note">주의할 항목이 없습니다.</p>')+
+    '<div class="flag-h"><b>고객이 비워 둔 항목</b><span>'+r.miss.length+'건</span></div>'+(r.miss.length ? '<p class="flag re">'+esc(r.miss.join(', '))+'</p>' : '<p class="note">모든 항목이 입력되었습니다.</p>')+
+    '<h4>체크 내용</h4><dl class="kv" style="grid-template-columns:150px minmax(0,1fr)">'+r.rows.map(function(x){ return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>'; }).join('')+'</dl>'+
+    '<p style="margin-top:26px"><button type="button" class="btn-ghost" id="c-copy">내용 복사하기</button> <span class="note" id="c-copy-msg" style="margin-left:8px"></span></p></article>';
+  $('#c-pane').innerHTML = html; $('#c-result').hidden = false; $('#c-result').scrollIntoView();
+  var plain = '[행사 준비 체크] '+head+'\n\n■ 주의 '+r.warn.length+'건\n'+(r.warn.map(function(x){ return '- '+x; }).join('\n') || '- 없음')+'\n\n■ 미입력 '+r.miss.length+'건\n'+(r.miss.join(', ') || '없음')+'\n\n■ 체크 내용\n'+r.rows.map(function(x){ return '- '+x[0]+': '+x[1]; }).join('\n');
+  $('#c-copy').addEventListener('click', function(){
+    var m = $('#c-copy-msg');
+    try { navigator.clipboard.writeText(plain).then(function(){ m.textContent = '복사했습니다.'; }, function(){ m.textContent = '복사가 막혀 있습니다. 내용을 직접 드래그해 복사해 주세요.'; }); }
+    catch (err) { m.textContent = '복사가 막혀 있습니다. 내용을 직접 드래그해 복사해 주세요.'; }
+  });
+});
+
+build(); buildCheck(); renderMenu(); update(); showView();
+})();
+</script>
+</body>
+</html>

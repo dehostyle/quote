@@ -1,0 +1,44 @@
+/* 고객이 받는 제안서: 흰 바탕 · 인쇄용. 이 스타일은 저장용 파일에도 그대로 들어가므로 다른 스타일에 기대지 않는다. */
+.paper{--pk:#1B1A18;--pm:#6F6A62;--pl:#E3DED5;--pg:#8A6D36;background:#fff;color:var(--pk);padding:46px 48px;max-width:860px;margin:0 auto;box-shadow:0 18px 50px rgba(0,0,0,.45);font-size:14px;line-height:1.6;text-align:left}
+.paper *{box-sizing:border-box}
+.paper .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--pk);padding-bottom:18px;margin-bottom:26px;flex-wrap:wrap}
+.paper .pm{font-family:var(--display,'Playfair Display',Georgia,serif);font-weight:700;letter-spacing:.22em;font-size:13px;color:var(--pg)}
+.paper h3{font-weight:600;font-size:26px;margin:8px 0 2px;letter-spacing:-.01em;color:var(--pk)}
+.paper .ps{margin:0;font-family:var(--display,'Playfair Display',Georgia,serif);font-style:italic;font-size:12.5px;color:var(--pm)}
+.paper .pr2{color:var(--pm);font-size:12.5px;text-align:right;line-height:1.7}
+.paper h4{font-size:12.5px;letter-spacing:.12em;color:var(--pg);font-weight:600;margin:30px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--pl)}
+.paper .pg2{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:start}
+.paper .pg2 h4{margin-top:0}
+.paper .pf{margin:0}
+.paper .pf img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.paper .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:7px 16px;margin:0}
+.paper .kv dt{color:var(--pm);font-size:13px}
+.paper .kv dd{margin:0;color:var(--pk)}
+.paper h5{margin:16px 0 8px;font-family:var(--display,'Playfair Display',Georgia,serif);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--pk)}
+.paper .mg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
+.paper .mg li{font-size:11.5px;line-height:1.35;color:var(--pk);break-inside:avoid}
+.paper .mi{display:block;aspect-ratio:4/3;background:#F3F0EA;margin-bottom:5px;overflow:hidden}
+.paper .mi img{display:block;width:100%;height:100%;object-fit:cover}
+.paper .mg b{font-weight:500;display:block;word-break:keep-all}
+.paper .pn{margin:12px 0 0;font-size:11.5px;color:var(--pm)}
+.paper .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.paper .tbl td{padding:9px 0;border-bottom:1px solid var(--pl);vertical-align:top;color:var(--pk)}
+.paper .tbl td:last-child{text-align:right;white-space:nowrap;padding-left:16px;font-variant-numeric:tabular-nums}
+.paper .tbl small{display:block;color:var(--pm);font-size:12px}
+.paper .tbl .c{color:var(--pg)}
+.paper .tbl tr.sum td{border-bottom:0;padding:6px 0;color:var(--pm)}
+.paper .tbl tr.tot td{border-top:2px solid var(--pk);border-bottom:0;padding-top:14px;font-size:19px;font-weight:700;color:var(--pk)}
+.paper ul.plain{margin:0;padding-left:18px;color:var(--pm);font-size:13px}
+.paper ul.plain li{margin:4px 0}
+.paper .pfoot{margin-top:30px;padding-top:14px;border-top:1px solid var(--pl);font-size:12px;color:var(--pm);text-align:center}
+.paper .pfoot b{color:var(--pk);font-weight:600}
+@media (max-width:720px){.paper{padding:26px 20px}.paper .pg2{grid-template-columns:minmax(0,1fr)}.paper .pf{order:-1}.paper .mg{grid-template-columns:repeat(3,minmax(0,1fr))}.paper h3{font-size:22px}}
+@media print{
+  @page{size:A4;margin:13mm}
+  .paper{box-shadow:none;max-width:none;padding:0;margin:0}
+  .paper .pg2{grid-template-columns:minmax(0,1fr) 240px}.paper .pf{order:0}
+  .paper .mg{display:flex;flex-wrap:wrap;gap:12px 10px}
+  .paper .mg li{flex:0 0 calc((100% - 50px) / 6)}
+  .paper h4,.paper h5{break-after:avoid}.paper tr,.paper li{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

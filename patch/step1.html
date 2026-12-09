@@ -1,0 +1,148 @@
+<div class="wrap" id="view-quote">
+<main id="form" class="wz">
+  <div class="prog"><b id="pg-ch"></b><span class="num" id="pg-n"></span></div>
+  <div class="pbar" id="pg-bar" role="progressbar" aria-label="견적 구성 진행" aria-valuemin="1"><i id="pg-fill"></i></div>
+
+  <section class="q on" data-q="when" data-ch="행사 정보" data-title="일정">
+    <header><h2 tabindex="-1">행사는 언제인가요?</h2><p class="hint">기본 서비스 시간은 3시간이며, 세팅은 보통 행사 2~3시간 전에 시작합니다.</p></header>
+    <div class="grid g2">
+      <label class="field"><span>행사일</span><input type="date" id="f-date" data-bind="date"></label>
+      <label class="field"><span>행사 기간</span><select id="f-days" data-bind="days" data-type="int"><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option></select></label>
+      <label class="field"><span>시작 시간</span><select id="f-start" data-bind="start" data-type="int"></select></label>
+      <label class="field"><span>종료 시간 <em>기본 3시간</em></span><select id="f-end" data-bind="end" data-type="int"></select></label>
+    </div>
+    <p class="note" id="n-time"></p>
+  </section>
+
+  <section class="q" data-q="people" data-ch="행사 정보" data-title="인원" hidden>
+    <header><h2 tabindex="-1">몇 분이 참석하시나요?</h2><p class="hint">인원에 맞춰 음식 금액과 서버 권장 인원이 계산됩니다.</p></header>
+    <div class="big-in"><input type="number" id="f-people" min="1" step="1" inputmode="numeric" data-bind="people" data-type="int" aria-label="참석 인원"><span>명</span></div>
+    <div class="quick" id="people-quick"></div>
+  </section>
+
+  <section class="q" data-q="place" data-ch="행사 정보" data-title="장소" hidden>
+    <header><h2 tabindex="-1">어디에서 진행하시나요?</h2><p class="hint">주소를 입력하시면 드호 본사(과천)에서 행사장까지의 주행거리와 출장비가 바로 계산됩니다. 약 50km(1시간 안팎)까지는 추가 금액이 없고, 그 이후로는 50km마다 100,000원이 더해집니다.</p></header>
+    <label class="field"><span>행사장 주소</span><input type="text" id="f-address" data-bind="address" placeholder="예: 경기 수원시 팔달구 효원로 241" autocomplete="off"></label>
+    <p class="kmres" id="n-km" role="status"></p>
+    <p class="note" style="color:var(--dim)">시안에서는 시·군 이름을 보고 대표 지점(시청 등)까지의 실측 거리로 계산합니다. 운영 단계에서는 입력한 주소 그대로 카카오내비 경로의 주행거리를 계산합니다.</p>
+    <label class="field" style="margin-top:22px;max-width:280px"><span>계단 이동 <em>엘리베이터 없는 층</em></span><select id="f-stairs" data-bind="stairs" data-type="int"><option value="0">없음</option><option value="1">1개 층</option><option value="2">2개 층</option><option value="3">3개 층</option><option value="4">4개 층</option><option value="5">5개 층</option></select></label>
+  </section>
+
+  <section class="q" data-q="package" data-ch="메뉴" data-title="패키지" hidden>
+    <header><h2 tabindex="-1">어떤 케이터링을 원하시나요?</h2><p class="hint">종류를 고르면 아래에 패키지가 나옵니다. 금액은 1인 기준이며 부가세 별도입니다. 모든 패키지는 메뉴 변경과 커스텀 기획이 가능합니다.</p></header>
+    <div class="tiles t4" id="pkg-cats"></div>
+    <div id="pkg-list" style="margin-top:16px"></div>
+    <div class="menu" id="pkg-menu"></div>
+  </section>
+
+  <section class="q" data-q="flower" data-ch="연출" data-title="생화" hidden>
+    <header><h2 tabindex="-1">생화 센터피스를 더할까요?</h2><p class="hint">조화 센터피스는 기본으로 제공되며, 테이블 컬러와 스타일, 센터피스 컨셉은 예약 확정 후에 고릅니다. 생화가 필요 없으시면 그대로 다음으로 넘어가세요. 생화는 합계 300,000원부터 주문할 수 있습니다.</p></header>
+    <div class="tiles t4" id="fl-main"></div>
+    <details class="more" id="x-flguest"><summary><span><b>게스트 테이블에도 생화 놓기</b><small>테이블 1개당 금액입니다</small></span><span class="v" id="xv-flguest"></span><span class="chev"></span></summary><div class="more-b"><div id="fl-guest"></div></div></details>
+    <p class="note warn" id="n-flower" hidden></p>
+  </section>
+
+  <section class="q" data-q="brand" data-ch="연출" data-title="로고 브랜딩" hidden>
+    <header><h2 tabindex="-1">로고를 어디에 담아드릴까요?</h2><p class="hint">로고 파일(AI·PSD 권장)은 예약 확정 후 체크사항에서 받습니다.</p></header>
+    <div class="sub" style="margin-top:0">기본 서비스 <span class="free">무료</span></div>
+    <div class="stack">
+      <label class="toggle"><input type="checkbox" id="f-logoPick" data-bind="logoPick" data-type="bool"><span class="tt"><b>디저트 로고 픽</b><span>디저트 위에 꽂는 작은 픽</span></span><span class="pr">무료</span></label>
+      <div class="toggle" style="cursor:default;display:block">
+        <b style="font-weight:500">테이블 로고 사인</b>
+        <span style="color:var(--mute);font-size:13px">케이터링 테이블 위 액자에 로고를 담습니다.</span>
+        <div class="choice" style="margin:12px 0 0" id="sign-choice"></div>
+      </div>
+    </div>
+    <div class="sub">추가 브랜딩 <span class="paid">유료</span></div>
+    <div class="qty"><div class="nm"><b>로고 마카롱</b><span>로고를 프린팅한 마카롱</span></div><span class="u num">개당 3,000원</span><span class="stp"><button type="button" data-step="-10" data-for="macaron" aria-label="로고 마카롱 줄이기">−</button><input type="number" id="q-macaron" min="0" step="1" inputmode="numeric" data-bind="macaron" data-type="int" aria-label="로고 마카롱 수량"><button type="button" data-step="10" data-for="macaron" aria-label="로고 마카롱 늘리기">+</button></span></div>
+    <div class="stack" style="margin-top:12px">
+      <label class="toggle"><input type="checkbox" id="f-sticker" data-bind="sticker" data-type="bool"><span class="tt"><b>로고 스티커</b><span>컵·패키지에 붙이는 방수 스티커. 최소 100개, 행사 7일 전까지 주문</span></span><span class="pr num">개당 500원</span></label>
+      <div class="qty" id="sticker-box" hidden style="margin-top:0"><div class="nm"><b>스티커 수량</b><span>기본값은 인원수입니다 (최소 100개)</span></div><span class="u">개</span><span class="stp"><button type="button" data-step="-10" data-for="stickerQty" aria-label="스티커 줄이기">−</button><input type="number" id="q-stickerQty" min="100" step="10" inputmode="numeric" data-bind="stickerQty" data-type="int" aria-label="스티커 수량"><button type="button" data-step="10" data-for="stickerQty" aria-label="스티커 늘리기">+</button></span></div>
+      <label class="toggle"><input type="checkbox" id="f-cup" data-bind="cup" data-type="bool"><span class="tt"><b>컵 프린팅</b><span>투명컵 1,000개에 한 가지 색으로 인쇄. 남는 컵은 전달해 드립니다. 행사 3주 전까지 주문</span></span><span class="pr num">300,000원</span></label>
+    </div>
+    <p class="note warn" id="n-brand" hidden></p>
+  </section>
+
+  <section class="q" data-q="service" data-ch="옵션" data-title="테이블 · 인력" hidden>
+    <header><h2 tabindex="-1">테이블과 서비스 인력을 정해주세요</h2><p class="hint">기본으로 일회용 앞접시와 집기, 냅킨이 제공됩니다. 필요한 수량만 정해주세요.</p></header>
+    <div class="qty"><div class="nm"><b>세팅 장소</b><span>음식을 차리는 곳의 수. 2곳 이상으로 나누면 추가 세팅료가 붙으며 금액은 상담 후 확정됩니다</span></div><span class="u">곳</span><span class="stp"><button type="button" data-step="-1" data-for="spots" aria-label="세팅 장소 줄이기">−</button><input type="number" id="q-spots" min="1" step="1" inputmode="numeric" data-bind="spots" data-type="int" aria-label="세팅 장소 수"><button type="button" data-step="1" data-for="spots" aria-label="세팅 장소 늘리기">+</button></span></div>
+    <div class="qty"><div class="nm"><b>케이터링 테이블</b><span>1800×750 · 테이블보 포함. 보유한 테이블을 쓰시면 0개로 두세요</span></div><span class="u num">개당 50,000원</span><span class="stp"><button type="button" data-step="-1" data-for="cateringTables" aria-label="케이터링 테이블 줄이기">−</button><input type="number" id="q-cateringTables" min="0" step="1" inputmode="numeric" data-bind="cateringTables" data-type="int" aria-label="케이터링 테이블 수량"><button type="button" data-step="1" data-for="cateringTables" aria-label="케이터링 테이블 늘리기">+</button></span></div>
+    <div class="qty"><div class="nm"><b>테이블보만 대여</b><span>보유하신 테이블에 테이블보만 필요하실 때</span></div><span class="u num">개당 10,000원</span><span class="stp"><button type="button" data-step="-1" data-for="tablecloths" aria-label="테이블보 줄이기">−</button><input type="number" id="q-tablecloths" min="0" step="1" inputmode="numeric" data-bind="tablecloths" data-type="int" aria-label="테이블보 수량"><button type="button" data-step="1" data-for="tablecloths" aria-label="테이블보 늘리기">+</button></span></div>
+    <div class="qty"><div class="nm"><b>서버</b><span id="server-reco">행사 내내 상주하는 서빙 인력</span></div><span class="u num">1명 200,000원</span><span class="stp"><button type="button" data-step="-1" data-for="servers" aria-label="서버 줄이기">−</button><input type="number" id="q-servers" min="0" step="1" inputmode="numeric" data-bind="servers" data-type="int" aria-label="서버 인원"><button type="button" data-step="1" data-for="servers" aria-label="서버 늘리기">+</button></span></div>
+    <div class="stack" style="margin-top:12px">
+      <label class="toggle"><input type="checkbox" id="f-cleaning" data-bind="cleaning" data-type="bool"><span class="tt"><b>클리닝피</b><span id="cleaning-note">원탁 테이블 등 행사장 정리. 디너 50인 이상은 필수입니다</span></span><span class="pr num">200,000원</span></label>
+    </div>
+  </section>
+
+  <section class="q" data-q="extra" data-ch="옵션" data-title="추가 옵션" hidden>
+    <header><h2 tabindex="-1">더 필요한 것이 있으신가요?</h2><p class="hint">일회용 식기는 행사에 맞춰 기본으로 준비됩니다. 더 필요한 항목만 눌러서 펼쳐 주세요. 없으시면 그대로 다음으로 넘어가세요.</p></header>
+    <details class="more" id="x-basic" style="margin-top:0" open><summary><span><b>기본 제공 · 일회용 식기</b><small>행사에 맞는 품목이 추가 금액 없이 준비됩니다</small></span><span class="v on">기본 포함</span><span class="chev"></span></summary><div class="more-b">
+      <p class="note" style="margin:0 0 14px">행사 구성과 메뉴에 따라 아래 품목 가운데 필요한 것이 준비됩니다. 행사마다 구성이 다를 수 있습니다.</p>
+      <ul class="dp"><li><span class="dpi"><img src="img/dp-plate.webp" alt="" loading="lazy" width="120" height="120"></span><b>앞접시</b></li><li><span class="dpi"><img src="img/dp-fork.webp" alt="" loading="lazy" width="120" height="120"></span><b>포크</b></li><li><span class="dpi"><img src="img/dp-spoon.webp" alt="" loading="lazy" width="120" height="120"></span><b>스푼</b></li><li><span class="dpi"><img src="img/dp-sticks.webp" alt="" loading="lazy" width="120" height="120"></span><b>젓가락</b></li><li><span class="dpi"><img src="img/dp-pick.webp" alt="" loading="lazy" width="120" height="120"></span><b>대나무 픽</b></li><li><span class="dpi"><img src="img/dp-tray.webp" alt="" loading="lazy" width="120" height="120"></span><b>종이 트레이</b></li><li><span class="dpi"><img src="img/dp-napkin.webp" alt="" loading="lazy" width="120" height="120"></span><b>냅킨</b></li><li><span class="dpi"><img src="img/dp-wipe.webp" alt="" loading="lazy" width="120" height="120"></span><b>물티슈</b></li><li><span class="dpi"><img src="img/dp-hotcup.webp" alt="" loading="lazy" width="120" height="120"></span><b>커피 컵</b><small>뚜껑 · 홀더</small></li><li><span class="dpi"><img src="img/dp-icecup.webp" alt="" loading="lazy" width="120" height="120"></span><b>아이스 음료 컵</b><small>뚜껑 · 홀더 · 빨대</small></li><li><span class="dpi"><img src="img/dp-clearcup.webp" alt="" loading="lazy" width="120" height="120"></span><b>투명 컵</b><small>음료용</small></li><li><span class="dpi"><img src="img/dp-glass.webp" alt="" loading="lazy" width="120" height="120"></span><b>와인잔 · 샴페인잔</b><small>플라스틱</small></li></ul>
+      <p class="note">앞접시 · 포크 · 스푼의 컬러는 행사 분위기에 맞춰 드호가 준비합니다. 도자기 접시와 유리잔을 원하시면 아래 다회용 식기 대여를 이용해 주세요.</p>
+    </div></details>
+    <details class="more" id="x-dish"><summary><span><b>다회용 식기 대여</b><small>도자기 접시, 유리잔, 커틀러리</small></span><span class="v" id="xv-dish"></span><span class="chev"></span></summary><div class="more-b">
+      <div id="dish-list"></div>
+      <p class="note"><button type="button" class="btn-ghost" id="dish-preset">1인 기본 세트로 채우기</button> <span id="dish-preset-note" style="margin-left:8px"></span></p>
+      <p class="note">다회용 식기를 고르시면 렌탈 운임료 200,000원(1톤 왕복, 서울 기준)이 함께 계산됩니다. 테이블·의자 렌탈과 함께 고르셔도 운임료는 한 번만 계산됩니다. 수량과 지역, 야간 여부에 따라 추가될 수 있으며 담당자가 확인 후 알려드립니다.</p>
+      <p class="note ok" id="n-dish" hidden>렌탈 운임료 200,000원이 예상 견적에 포함되었습니다.</p>
+    </div></details>
+    <details class="more" id="x-rental"><summary><span><b>게스트 테이블 · 의자 렌탈</b><small>테이블에는 테이블보가 포함됩니다</small></span><span class="v" id="xv-rental"></span><span class="chev"></span></summary><div class="more-b">
+      <div id="rental-list"></div>
+      <p class="note">렌탈을 고르시면 운임료 200,000원(1톤 왕복, 서울 기준)이 함께 계산됩니다. 다회용 식기와 함께 고르셔도 한 번만 계산됩니다. 수량과 지역, 계단, 야간 여부에 따라 추가될 수 있으며 담당자가 확인 후 알려드립니다.</p>
+      <p class="note">수량을 정하면 그 아래에서 컬러를 고르실 수 있습니다. 드호 추천에 맡기셔도 되고, 화이트 · 블랙 외의 컬러도 요청하실 수 있습니다. 컬러에 따른 추가 금액은 없습니다.</p>
+      <p class="note ok" id="n-rental" hidden>렌탈 운임료 200,000원이 예상 견적에 포함되었습니다.</p>
+    </div></details>
+    <details class="more" id="x-shoot"><summary><span><b>사진 · 영상 촬영</b><small>포토그래퍼 촬영, 행사 스케치 영상</small></span><span class="v" id="xv-shoot"></span><span class="chev"></span></summary><div class="more-b"><div class="stack">
+      <label class="toggle"><input type="checkbox" id="f-photo" data-bind="photo" data-type="bool"><span class="tt"><b>포토그래퍼 촬영</b><span>셀렉 컷 리터칭 포함</span></span><span class="pr num">500,000원</span></label>
+      <label class="toggle"><input type="checkbox" id="f-video" data-bind="video" data-type="bool"><span class="tt"><b>영상 촬영 · 편집</b><span>행사 스케치 영상 제작</span></span><span class="pr num">1,500,000원</span></label>
+    </div></div></details>
+    <details class="more" id="x-consult"><summary><span><b>따로 상담하고 싶은 항목</b><small>브랜드 컬러 연출, 주류, 벌룬, 포토존, 쉐프 출장, DJ · 음향</small></span><span class="v" id="xv-consult"></span><span class="chev"></span></summary><div class="more-b">
+      <label class="toggle"><input type="checkbox" id="f-custom" data-bind="customConcept" data-type="bool"><span class="tt"><b>브랜드 컬러 · 특정 테마 연출</b><span>테이블 컬러와 스타일은 예약 확정 후에 고릅니다. 브랜드 컬러나 특정 테마에 맞추려면 미리 알려주세요. 추가 비용이 발생할 수 있습니다.</span></span><span class="pr c">상담</span></label>
+      <div class="reveal" id="custom-box" hidden><label class="field"><span>원하는 컬러나 테마</span><textarea id="f-customText" data-bind="customText" placeholder="예: 브랜드 컬러인 딥 그린에 맞춘 연출"></textarea></label></div>
+      <div class="grid g2" id="consult-list" style="margin-top:12px"></div>
+      <p class="note">체크해 두시면 담당자가 구성과 금액을 따로 안내해 드립니다.</p>
+    </div></details>
+    <label class="field" style="margin-top:22px"><span>요청 사항 <em>선택</em></span><textarea id="f-request" data-bind="request" placeholder="행사 성격, 참석자 연령대, 알레르기, 꼭 필요한 메뉴 등을 자유롭게 적어주세요."></textarea></label>
+  </section>
+
+  <section class="q" data-q="contact" data-ch="신청" data-title="신청자 정보" hidden>
+    <header><h2 tabindex="-1">제안서를 받으실 분을 알려주세요</h2><p class="hint">담당자가 내용을 확인한 뒤 확정 견적서를 보내드립니다.</p></header>
+    <div class="grid g2">
+      <label class="field"><span>기업명</span><input type="text" id="f-company" data-bind="company" autocomplete="organization"></label>
+      <label class="field"><span>담당자 성함</span><input type="text" id="f-name" data-bind="name" autocomplete="name"></label>
+      <label class="field"><span>연락처</span><input type="tel" id="f-tel" data-bind="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+      <label class="field"><span>이메일</span><input type="email" id="f-email" data-bind="email" autocomplete="email"></label>
+    </div>
+    <label class="agree"><input type="checkbox" id="f-agree" data-bind="agree" data-type="bool"><span>견적 상담을 위한 개인정보(기업명, 성함, 연락처, 이메일) 수집·이용에 동의합니다.</span></label>
+    <button type="button" class="cta" id="submit">예상 견적 제안서 받기</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <p class="err" id="q-err" role="alert"></p>
+  <div class="qnav"><button type="button" class="pv" data-nav="prev">이전</button><button type="button" class="nx" data-nav="next">다음</button></div>
+
+  <section class="result" id="result" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-c" aria-selected="true" aria-controls="pane-c">고객이 받는 제안서</button>
+      <button type="button" role="tab" id="tab-s" aria-selected="false" aria-controls="pane-s">담당자 확인 목록 <small>드호 내부용</small></button>
+    </div>
+    <div id="pane-c" role="tabpanel" aria-labelledby="tab-c"></div>
+    <div id="pane-s" role="tabpanel" aria-labelledby="tab-s" hidden></div>
+    <p class="note" style="margin-top:18px">시안에서는 실제로 전송되지 않습니다. 운영 단계에서는 고객에게 제안서가 발송되고, 같은 제안서와 담당자 확인 목록이 드호 메일(deho@dehostyle.co.kr)로 함께 전달됩니다.</p>
+  </section>
+</main>
+
+<aside class="side" id="summary" aria-label="예상 견적">
+  <div class="side-h"><p>Estimate</p></div>
+  <div class="tot">
+    <div class="big"><span>예상 합계 <small>부가세 포함</small></span><b class="num" id="sum-total"></b></div>
+    <div class="ln"><span>공급가액</span><span class="a num" id="sum-supply"></span></div>
+    <div class="ln"><span>부가세 10%</span><span class="a num" id="sum-vat"></span></div>
+  </div>
+  <div id="sum-notices"></div>
+  <details class="brk"><summary><span>견적 내역 보기</span><span class="chev"></span></summary><div class="side-b" id="sum-lines"></div></details>
+  <nav class="mine" aria-label="내 선택"><p>내 선택 · 누르면 그 질문으로 이동합니다</p><ol id="steps"></ol></nav>
+  <p class="fine" id="sum-fine"></p>
+</aside>
+</div>
