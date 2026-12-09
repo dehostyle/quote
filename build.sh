@@ -24,7 +24,7 @@ live=live.replace(m.group(0),'')
 og=('<title>드호스타일 케이터링 견적</title>\n<meta name="description" content="행사에 꼭 맞는 케이터링을 제안해 드립니다. 몇 가지만 알려주시면 예상 견적을 바로 보여드립니다.">\n'
     '<meta name="robots" content="noindex">\n<meta name="theme-color" content="#0B0B0A">\n'
     '<meta property="og:type" content="website">\n<meta property="og:site_name" content="DEHO STYLE">\n<meta property="og:title" content="드호스타일 케이터링 견적">\n'
-    '<meta property="og:description" content="행사에 꼭 맞는 케이터링을 제안해 드립니다.">'
+    '<meta property="og:description" content="몇 가지만 알려주시면 예상 견적을 바로 보여드립니다.">'
     + (('\n<meta property="og:url" content="%s">\n<meta property="og:image" content="%simg/og-quote.jpg">\n<meta property="og:image:width" content="800">\n<meta property="og:image:height" content="400">' % (base, base)) if base else ''))
 live=live.replace('<title>드호 케이터링 통합 견적</title>', og)
 os.makedirs('site', exist_ok=True)
