@@ -410,7 +410,7 @@ var CFG = {
   PER_ADDRESS_PER_DAY: 3,                 // 같은 주소로 하루에 보내는 상한
   MAX_BODY_MB: 34, MAX_FILES: 14, MAX_FILE_MB: 10, MAX_ATTACH_MB: 18
 };
-var SERVER_VER = '2026.12.09';
+var SERVER_VER = '2026.12.09-2';
 var TEL = '02-3416-0069';
 var WD_ = ['일', '월', '화', '수', '목', '금', '토'];
 var PAYS_ = ['세금계산서 발행', '카드 결제', '계약서 작성'];
@@ -628,7 +628,7 @@ function quote_(p) {
   var now = new Date(), date = today_();
   var no = 'DH-' + Utilities.formatDate(now, CFG.TZ, 'yyMMdd') + '-' + Utilities.formatDate(now, CFG.TZ, 'HHmmss');
   var base = site_(p.site), ex = { n: no, d: date, t: R.total }, data = pack_(S, { x: ex });
-  var links = base ? { proposal: base + '#p.' + data, staff: base + '#s.' + data, pay: base + '#step2', check: base + '#step3' } : null;
+  var links = base ? { proposal: base + '#p.' + data, staff: base + '#s.' + data, pay: base + 'pay/', check: base + 'check/' } : null;
 
   var endLabel = (S.end <= S.start ? '익일 ' : '') + (S.end === 24 ? '24:00' : hourKo_(S.end));
   var place = [S.address, R.meta.distKnown ? '과천 본사에서 주행거리 ' + Number(R.meta.kmRaw).toFixed(1) + 'km' : ''].filter(Boolean).join(' · ') || '미입력';
