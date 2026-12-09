@@ -34,8 +34,8 @@ input:focus{outline:1px solid var(--gold)}
 .how li{margin:3px 0}
 .subj{border:1px solid var(--line);background:var(--panel);padding:12px 16px;font-size:14px;margin-bottom:12px}
 .subj small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
-.view{background:#F3ECDF;border:1px solid var(--line)}
-@media (max-width:900px){.grid{grid-template-columns:1fr}.card{position:static}}
+.view{background:#F3ECDF;border:1px solid var(--line);overflow-x:auto}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.card{position:static}}
 </style>
 </head>
 <body>
@@ -53,10 +53,10 @@ input:focus{outline:1px solid var(--gold)}
       <p class="msg" id="msg" role="status"></p>
       <div class="how"><b style="color:var(--cream);font-weight:500">메일에 저장해 두고 쓰기</b>
         <ol><li>위 칸은 비워 둔 채 「메일 내용 복사」를 누릅니다.</li><li>메일쓰기 창 본문을 누르고 붙여 넣습니다(Ctrl+V).</li><li>「제목 복사」를 누르고 제목 칸에 붙여 넣습니다.</li><li>메일쓰기 창 왼쪽 위 「더보기」 → 「템플릿」 → 「입력한 내용을 템플릿으로 저장」을 누릅니다.</li></ol>
-        <p style="margin:8px 0 0">보낼 때는 저장한 템플릿을 불러와 <b style="color:var(--cream);font-weight:500">○월 ○일</b>만 고치면 됩니다.</p>
+        <p style="margin:8px 0 0">보낼 때는 저장한 템플릿을 불러와 <b style="color:var(--cream);font-weight:500" id="fixhint">○월 ○일</b>만 고치면 됩니다.</p>
       </div>
       <div class="how"><b style="color:var(--cream);font-weight:500">이번 한 번만 보내기</b>
-        <p style="margin:6px 0 0">행사일과 받는 분을 채우고 복사하면 날짜와 이름이 들어간 채로 복사됩니다.</p>
+        <p style="margin:6px 0 0">위 칸을 채우고 복사하면 채운 내용이 들어간 채로 복사됩니다.</p>
       </div>
     </aside>
     <main>
@@ -97,7 +97,7 @@ function para(html, pad){ return '<tr><td style="padding:'+(pad || '0 40px 14px'
 function button(label, url, note){
   return '<tr><td align="center" style="padding:14px 40px 8px;">'+
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#C9A96A" style="background:#C9A96A;">'+
-    '<a href="'+esc(url)+'" target="_blank" rel="noopener" style="display:inline-block;padding:17px 46px;'+F+'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;"><span style="color:#FFFFFF;text-decoration:none;">'+esc(label)+'</span></a>'+
+    '<a href="'+esc(url)+'" target="_blank" rel="noopener" style="display:inline-block;padding:17px 32px;'+F+'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;"><span style="color:#FFFFFF;text-decoration:none;">'+esc(label)+'</span></a>'+
     '</td></tr></table>'+
     (note ? '<div style="'+F+'font-size:13px;line-height:1.7;color:#6E685E;margin-top:14px;">'+note+'</div>' : '')+
     '</td></tr>';
@@ -109,14 +109,45 @@ function section(title, items){
       return '<tr><td width="16" valign="top" style="padding:6px 0;'+F+'font-size:14px;color:#C9A96A;">·</td><td valign="top" style="padding:6px 0;'+F+'font-size:14px;line-height:1.7;color:#2B2723;">'+x+'</td></tr>';
     }).join('')+'</table></td></tr>';
 }
+function btnTable(label, url){
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#C9A96A" style="background:#C9A96A;">'+
+    '<a href="'+esc(url)+'" target="_blank" rel="noopener" style="display:inline-block;padding:17px 32px;'+F+'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;"><span style="color:#FFFFFF;text-decoration:none;">'+esc(label)+'</span></a>'+
+    '</td></tr></table>';
+}
+function head(en, ko){
+  return '<tr><td style="padding:34px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:0 0 9px;border-bottom:1px solid #1A1917;">'+
+    '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:13px;letter-spacing:2.5px;font-weight:bold;color:#8A6D34;">'+esc(en)+'</span>'+
+    '<span style="'+F+'font-size:12.5px;color:#8D867A;">&nbsp;&nbsp;&nbsp;'+esc(ko)+'</span></td></tr></table></td></tr>';
+}
+function rows(items){
+  return '<tr><td style="padding:2px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'+items.map(function(x){
+    return '<tr><td width="104" valign="top" style="width:104px;padding:14px 12px 14px 0;border-bottom:1px solid #EFE9DD;'+F+'font-size:13.5px;line-height:1.75;font-weight:bold;color:#8A6D34;">'+x[0]+'</td>'+
+      '<td valign="top" style="padding:14px 0;border-bottom:1px solid #EFE9DD;'+F+'font-size:14px;line-height:1.75;color:#2B2723;">'+x[1]+'</td></tr>';
+  }).join('')+'</table></td></tr>';
+}
+function slots(items){
+  return '<tr><td style="padding:6px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F8F4EC" style="background:#F8F4EC;">'+items.map(function(x, i){
+    return '<tr><td width="104" valign="top" style="width:104px;padding:'+(i ? '4px' : '16px')+' 12px '+(i === items.length - 1 ? '16px' : '4px')+' 20px;'+F+'font-size:13.5px;line-height:1.75;font-weight:bold;color:#8A6D34;">'+x[0]+'</td>'+
+      '<td valign="top" style="padding:'+(i ? '4px' : '16px')+' 20px '+(i === items.length - 1 ? '16px' : '4px')+' 0;'+F+'font-size:14px;line-height:1.75;color:#2B2723;">'+x[1]+'</td></tr>';
+  }).join('')+'</table></td></tr>';
+}
+function bullets(lead, items){
+  return '<tr><td style="padding:14px 40px 0;'+F+'font-size:14px;line-height:1.75;color:#2B2723;">'+lead+
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:6px;">'+items.map(function(x){
+      return '<tr><td width="16" valign="top" style="padding:5px 0;'+F+'font-size:14px;color:#C9A96A;">·</td><td valign="top" style="padding:5px 0;'+F+'font-size:14px;line-height:1.7;color:#2B2723;">'+x+'</td></tr>';
+    }).join('')+'</table></td></tr>';
+}
+var MUTE = 'color:#6E685E;';
 function linkLine(url){ return '<tr><td style="padding:24px 40px 0;'+F+'font-size:13px;line-height:1.7;color:#6E685E;">버튼이 열리지 않으면 아래 주소를 눌러 주세요.<br><a href="'+esc(url)+'" target="_blank" rel="noopener" style="color:#8A6D34;">'+esc(url)+'</a></td></tr>'; }
 function hello(v){ return v.to ? esc(v.to) + '님, 안녕하세요.<br>드호입니다.' : '안녕하세요.<br>드호입니다.'; }
 
 /* ---- 서식 목록 ---- */
+var BALLOON_FROM = '50만 원';   /* 벌룬 연출 시작 금액 */
 var TPL = {
   check: {
     name: '예약 완료 · 체크사항 안내', ready: true,
     fields: [['date', '행사일', 'date', '', '비우면 ○월 ○일'], ['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택']],
+    fix: '○월 ○일', blank: function(v){ return v.date ? '' : '날짜는 ○월 ○일 빈칸'; },
     need: function(v){ return ''; },   /* 행사일을 비우면 ○월 ○일 빈칸으로 복사한다(메일 템플릿 저장용) */
     subject: function(v){ return '[드호] 예약이 완료되었습니다 - 행사 준비 체크사항 안내' + (v.date ? ' (' + dateShort(v.date) + ' 행사)' : ''); },
     html: function(v){
@@ -141,9 +172,67 @@ var TPL = {
         '\n\n행사가 매끄럽게 진행되도록 세심하게 준비하겠습니다.\n궁금하신 점은 02-3416-0069로 편하게 연락 주세요.\n\n주식회사 드호 · 02-3416-0069 · deho@dehostyle.co.kr · www.dehostyle.com';
     }
   },
-  quote: { name: '견적 안내', ready: false },
+  quote: {
+    name: '견적 안내', ready: true,
+    fields: [['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택'], ['from', '보내는 분', 'text', '예: 이수지 디렉터', '선택'], ['files', '첨부 파일', 'text', '예: 견적서, 케이터링 안내서', '비우면 ○○○'], ['pick', '드호 추천', 'text', '예: 핑거푸드 Premium', '비우면 ○○○']],
+    fix: '○○○(첨부 파일 · 드호 추천)',
+    blank: function(v){ return (v.files && v.pick) ? '' : '첨부 파일 · 드호 추천은 ○○○ 빈칸'; },
+    need: function(v){ return ''; },
+    subject: function(v){ return '[드호] 문의 주신 케이터링 견적 안내드립니다'; },
+    html: function(v){
+      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php';
+      return shell('케이터링 견적 안내', '문의해 주셔서 감사합니다',
+        para((v.to ? esc(v.to) + '님, 안녕하세요.' : '안녕하세요.') + '<br>VIP · 기업 케이터링 전문 드호' + (v.from ? ' ' + esc(v.from) : '') + '입니다.', '34px 40px 14px')+
+        para('드호 케이터링에 문의해 주셔서 감사합니다.<br>견적 검토에 필요한 내용을 정리해 안내드립니다.', '0 40px 12px')+
+        slots([['첨부 파일', esc(v.files || '○○○')], ['드호 추천', esc(v.pick || '○○○')]])+
+        '<tr><td style="padding:26px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9D2C3;"><tr><td align="center" style="padding:28px 22px 26px;">'+
+          '<div style="'+F+'font-size:18px;line-height:1.5;font-weight:bold;color:#1A1917;">예상 견적을 바로 확인해 보세요</div>'+
+          '<div style="'+F+'font-size:14px;line-height:1.75;color:#2B2723;margin:8px 0 18px;">드호 견적 시스템에서 행사 일정과 인원, 원하시는 구성을<br>차례로 선택하시면 예상 견적을 바로 보실 수 있습니다.</div>'+
+          btnTable('셀프 견적 내보기', url)+
+          '<div style="'+F+'font-size:13.5px;line-height:1.8;'+MUTE+'margin-top:18px;">전화 상담이나 자세한 상담이 필요하시면<br>이메일 또는 유선으로 편하게 연락 주세요.</div>'+
+          '<div style="'+F+'font-size:15px;line-height:1.8;color:#1A1917;margin-top:4px;"><b>02-3416-0069</b> &nbsp;·&nbsp; deho@dehostyle.co.kr</div>'+
+        '</td></tr></table></td></tr>'+
+        head('CATERING GUIDE', '케이터링 안내')+
+        rows([
+          ['최소 인원 · 금액', '핑거푸드 · 다과류는 약 40인부터, 식사류(디너 푸드)는 약 30인부터 진행 가능합니다.<br><span style="'+MUTE+'">최소 금액은 약 200만 원(부가세 별도)부터이며, 세부 상황과 조건에 따라 달라질 수 있습니다.</span>'],
+          ['기본 출장료', '약 50만 원 <span style="'+MUTE+'">(기물 세팅 · 철수 · 운임 · 쓰레기 회수 포함)</span><br><span style="'+MUTE+'">음식 금액이 500만 원을 넘으면 음식 금액의 10%로 책정되며, 엘리베이터 유무나 동선에 따라 달라질 수 있습니다.</span>'],
+          ['기본 제공', '<b>플라워 센터피스</b> &nbsp;매년 시즌별로 특별 제작하는 조화로 제공됩니다. <span style="'+MUTE+'">(생화는 별도 비용)</span><br><b>일회용 식기</b> &nbsp;접시, 커틀러리, 젓가락, 물티슈, 냅킨 등을 행사에 맞춰 준비합니다.<br><span style="'+MUTE+'">사기 접시나 은식기 재질의 커틀러리가 필요하시면 렌탈 가능하니 미리 말씀 부탁드립니다.</span>'],
+          ['음식의 양', '<b>다과 · 핑거푸드</b> &nbsp;메뉴에 따라 인원수 또는 10% 여유 있게 제공<br><b>식사류</b> &nbsp;메뉴에 따라 인원수 또는 2배 정도로 제공<br><span style="'+MUTE+'">친환경 · 고급 식재료를 사용하기 때문에 일반 뷔페처럼 많은 양이 제공되지는 않습니다. 이 점 참고하시어 넉넉히 주문 부탁드립니다.</span>']
+        ])+
+        bullets('<b>견적 전 확인 사항</b> &nbsp;<span style="'+MUTE+'">아래에 해당하시면 견적 의뢰 시 꼭 말씀해 주세요.</span>', ['계단이 있거나, 주차 장소와 행사 장소의 동선이 먼 경우', '세팅할 공간이 2곳 이상인 경우', '행사 장소가 서울 외 지역인 경우', '상시 서버 인원이 필요한 경우', '케이터링 테이블 외 정리가 필요한 경우 <span style="'+MUTE+'">(별도 클리닝 비용이 발생할 수 있습니다.)</span>'])+
+        head('OPTIONS', '추가 옵션')+
+        rows([
+          ['생화 연출', '케이터링 센터피스는 30만 원부터 가능하며, 공간 연출을 위한 플라워 어레인지도 가능합니다.'],
+          ['벌룬 연출', '풍선을 이용한 기업 로고나 포토존 장식이 가능하며, 간단한 연출은 ' + BALLOON_FROM + '부터 가능합니다.'],
+          ['렌탈', '테이블과 행사 용품, 조명 · 음향 장비 등 행사에 필요한 장비를 렌탈하실 수 있습니다.'],
+          ['포토 · 영상', '포토 및 영상 촬영이 가능합니다.'],
+          ['포토존 제작', '간단한 포토존부터 대형 포토존까지 제작 가능합니다.']
+        ])+
+        head('RESERVATION', '예약 · 결제')+
+        rows([
+          ['진행 순서', '① 업체 선정<br>② 자세한 상담 혹은 미팅 후 필요시 기획 및 상세 견적서 송부<br>③ 계약 및 진행'],
+          ['결제', '100% 선입금을 원칙으로 합니다.<br><span style="'+MUTE+'">100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.</span>'],
+          ['예약 시기', '최소 일주일 전 예약이 원칙입니다. 같은 날짜에 먼저 확정된 예약이 있으면 진행이 어려울 수 있으니, 가능한 한 빠른 예약을 부탁드립니다.<br><span style="'+MUTE+'">10~12월 성수기에는 한 달 전에 조기 마감됩니다.</span>']
+        ])+
+        para('드호는 VIP 케이터링과 대규모 기업 행사를 전문으로, 10년 넘게 수백여 건의 행사를 진행해 왔습니다.<br><a href="'+port+'" target="_blank" rel="noopener" style="color:#8A6D34;font-weight:bold;">포트폴리오 보기</a>', '28px 40px 0')+
+        para('검토하시고 궁금하신 점은 언제든 편하게 연락 주세요.<br>감사합니다.', '18px 40px 34px'));
+    },
+    text: function(v){
+      var url = SITE, port = 'https://www.dehostyle.com/default/PORTFOLIO/sub0501.php';
+      return (v.to ? v.to + '님, 안녕하세요.' : '안녕하세요.') + '\nVIP · 기업 케이터링 전문 드호' + (v.from ? ' ' + v.from : '') + '입니다.\n\n드호 케이터링에 문의해 주셔서 감사합니다.\n견적 검토에 필요한 내용을 정리해 안내드립니다.' +
+        '\n\n· 첨부 파일: ' + (v.files || '○○○') + '\n· 드호 추천: ' + (v.pick || '○○○') +
+        '\n\n■ 예상 견적을 바로 확인해 보세요\n드호 견적 시스템에서 행사 일정과 인원, 원하시는 구성을 차례로 선택하시면 예상 견적을 바로 보실 수 있습니다.\n셀프 견적 내보기: ' + url + '\n전화 상담이나 자세한 상담이 필요하시면 이메일 또는 유선으로 편하게 연락 주세요.\n02-3416-0069 · deho@dehostyle.co.kr' +
+        '\n\n■ CATERING GUIDE 케이터링 안내\n· 최소 인원 · 금액: 핑거푸드 · 다과류는 약 40인부터, 식사류(디너 푸드)는 약 30인부터 진행 가능합니다. 최소 금액은 약 200만 원(부가세 별도)부터이며, 세부 상황과 조건에 따라 달라질 수 있습니다.\n· 기본 출장료: 약 50만 원 (기물 세팅 · 철수 · 운임 · 쓰레기 회수 포함). 음식 금액이 500만 원을 넘으면 음식 금액의 10%로 책정되며, 엘리베이터 유무나 동선에 따라 달라질 수 있습니다.\n· 기본 제공: 플라워 센터피스는 매년 시즌별로 특별 제작하는 조화로 제공됩니다(생화는 별도 비용). 일회용 식기는 접시, 커틀러리, 젓가락, 물티슈, 냅킨 등을 행사에 맞춰 준비합니다. 사기 접시나 은식기 재질의 커틀러리가 필요하시면 렌탈 가능하니 미리 말씀 부탁드립니다.\n· 음식의 양: 다과 · 핑거푸드는 메뉴에 따라 인원수 또는 10% 여유 있게, 식사류는 메뉴에 따라 인원수 또는 2배 정도로 제공합니다. 친환경 · 고급 식재료를 사용하기 때문에 일반 뷔페처럼 많은 양이 제공되지는 않습니다. 이 점 참고하시어 넉넉히 주문 부탁드립니다.' +
+        '\n\n■ 견적 전 확인 사항 (해당하시면 견적 의뢰 시 꼭 말씀해 주세요)\n· 계단이 있거나, 주차 장소와 행사 장소의 동선이 먼 경우\n· 세팅할 공간이 2곳 이상인 경우\n· 행사 장소가 서울 외 지역인 경우\n· 상시 서버 인원이 필요한 경우\n· 케이터링 테이블 외 정리가 필요한 경우 (별도 클리닝 비용이 발생할 수 있습니다.)' +
+        '\n\n■ OPTIONS 추가 옵션\n· 생화 연출: 케이터링 센터피스는 30만 원부터 가능하며, 공간 연출을 위한 플라워 어레인지도 가능합니다.\n· 벌룬 연출: 풍선을 이용한 기업 로고나 포토존 장식이 가능하며, 간단한 연출은 ' + BALLOON_FROM + '부터 가능합니다.\n· 렌탈: 테이블과 행사 용품, 조명 · 음향 장비 등 행사에 필요한 장비를 렌탈하실 수 있습니다.\n· 포토 · 영상: 포토 및 영상 촬영이 가능합니다.\n· 포토존 제작: 간단한 포토존부터 대형 포토존까지 제작 가능합니다.' +
+        '\n\n■ RESERVATION 예약 · 결제\n· 진행 순서: ① 업체 선정 → ② 자세한 상담 혹은 미팅 후 필요시 기획 및 상세 견적서 송부 → ③ 계약 및 진행\n· 결제: 100% 선입금을 원칙으로 합니다. 100% 선입금이 어려우신 경우에는 상담 후 50% 계약금 + 계약서 대체 등으로 진행하실 수 있습니다.\n· 예약 시기: 최소 일주일 전 예약이 원칙입니다. 같은 날짜에 먼저 확정된 예약이 있으면 진행이 어려울 수 있으니, 가능한 한 빠른 예약을 부탁드립니다. 10~12월 성수기에는 한 달 전에 조기 마감됩니다.' +
+        '\n\n드호는 VIP 케이터링과 대규모 기업 행사를 전문으로, 10년 넘게 수백여 건의 행사를 진행해 왔습니다.\n포트폴리오: ' + port +
+        '\n\n검토하시고 궁금하신 점은 언제든 편하게 연락 주세요.\n감사합니다.\n\n주식회사 드호 · 02-3416-0069 · deho@dehostyle.co.kr · www.dehostyle.com';
+    }
+  },
   pay: {
     name: '결제 안내', ready: true,
+    fix: '○월 ○일', blank: function(v){ return v.date ? '' : '날짜는 ○월 ○일 빈칸'; },
     fields: [['date', '행사일', 'date', '', '비우면 ○월 ○일'], ['to', '받는 분', 'text', '예: ○○기업 홍길동 매니저', '선택']],
     need: function(v){ return ''; },
     subject: function(v){ return '[드호] 결제 · 계약 안내드립니다' + (v.date ? ' (' + dateShort(v.date) + ' 행사)' : ''); },
@@ -170,7 +259,7 @@ var TPL = {
     }
   }
 };
-var ORDER = ['quote', 'pay', 'check'], cur = 'check', V = {};
+var ORDER = ['quote', 'pay', 'check'], cur = 'quote', V = {};
 (function(){ var h = (location.hash || '').replace('#', ''); if (TPL[h] && TPL[h].ready) cur = h; })();
 function $(s){ return document.querySelector(s); }
 function vals(){ var o = {}; (TPL[cur].fields || []).forEach(function(f){ o[f[0]] = (V[f[0]] || '').trim(); }); return o; }
@@ -180,6 +269,7 @@ function render(){
 }
 function build(){
   $('#tabs').innerHTML = ORDER.map(function(k){ var t = TPL[k]; return '<button type="button" role="tab" data-k="'+k+'" aria-selected="'+(k === cur)+'"'+(t.ready ? '' : ' disabled')+'>'+esc(t.name)+(t.ready ? '' : ' (준비 중)')+'</button>'; }).join('');
+  $('#fixhint').textContent = TPL[cur].fix || '빈칸';
   $('#fields').innerHTML = TPL[cur].fields.map(function(f){ return '<label><span>'+esc(f[1])+(f[4] ? '<em>'+esc(f[4])+'</em>' : '')+'</span><input type="'+f[2]+'" data-f="'+f[0]+'" placeholder="'+esc(f[3])+'" value="'+esc(V[f[0]] || '')+'"></label>'; }).join('');
   render();
 }
@@ -200,7 +290,7 @@ document.addEventListener('click', function(e){
   var t = TPL[cur], v = vals();
   if (b.id === 'copy-body') {
     var need = t.need(v); if (need) { say(need, true); var f = $('[data-f]'); if (f) f.focus(); return; }
-    copyRich(t.html(v), t.text(v)).then(function(){ say((v.date ? '메일 내용을 복사했습니다.' : '메일 내용을 복사했습니다(날짜는 ○월 ○일 빈칸).') + ' 메일쓰기 창 본문에 붙여 넣으세요(Ctrl+V).'); }, function(){ say('복사가 막혀 있습니다. 오른쪽 미리보기를 직접 드래그해 복사해 주세요.', true); });
+    copyRich(t.html(v), t.text(v)).then(function(){ var bn = t.blank ? t.blank(v) : ''; say('메일 내용을 복사했습니다' + (bn ? '(' + bn + ')' : '') + '. 메일쓰기 창 본문에 붙여 넣으세요(Ctrl+V).'); }, function(){ say('복사가 막혀 있습니다. 오른쪽 미리보기를 직접 드래그해 복사해 주세요.', true); });
   }
   if (b.id === 'copy-subj') {
     var s = t.subject(v);
