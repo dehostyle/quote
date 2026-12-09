@@ -111,7 +111,7 @@
     slot('옵션', byLabel('포토그래퍼 촬영'), '포토그래퍼 촬영 (셀렉 컷 리터칭)', PR.photo, '식');
     slot('옵션', byLabel('영상 촬영'), '영상 촬영 + 영상 편집 및 제작', PR.video, '식');
     slot('옵션', byGroup('센터피스'), '플라워 연출 (생화)', '300,000~', '식');
-    slot('옵션', function (l) { return l.group === '상담' && l.label.indexOf('벌룬') >= 0; }, '벌룬 연출', '300,000~', '식');
+    slot('옵션', function (l) { return l.group === '상담' && l.label.indexOf('벌룬') >= 0; }, '벌룬 연출', '500,000~', '식');
     take(byGroup('상담')).forEach(function (l) { rows.push(fromLine('옵션', l)); });
     take(byGroup('옵션')).forEach(function (l) { rows.push(fromLine('옵션', l)); });
     if (fxl.amount === FX.setup + FX.ret + FX.env) rows.push({ g: '기타', t: '출장료 및 세팅료', k: 'calc', q: 1, ul: '회', u: FX.setup }, { g: '기타', t: '철수 및 회수', k: 'calc', q: 1, ul: '회', u: FX.ret });
