@@ -1,6 +1,6 @@
 /* 드호 케이터링 통합 견적 — 접수 서버. 이 파일 전체를 Apps Script 편집기에 붙여 넣습니다. (자동 생성 파일: 직접 고치지 마세요) */
 var window = (typeof globalThis !== 'undefined') ? globalThis : this;
-var ENGINE_VER = '76fcb8b47c';
+var ENGINE_VER = '6b89a647dc';
 
 /* ===== 1. 단가표와 계산 엔진 (화면과 같은 코드) ===== */
 /* DEHO STYLE 통합 견적 — 단가표와 계산 엔진 (화면과 검산이 같은 코드를 씁니다) */
@@ -111,7 +111,7 @@ var ENGINE_VER = '76fcb8b47c';
     rentalFreightFrom: 200000, rentalLabor: 200000,
     consultOptions: [
       { id: 'liquor', name: '주류', note: '와인 · 샴페인 · 맥주' },
-      { id: 'balloon', name: '벌룬 연출', note: '300,000원부터' },
+      { id: 'balloon', name: '벌룬 연출', note: '500,000원부터' },
       { id: 'photozone', name: '포토존', note: '현수막 · 플라워 데코' },
       { id: 'chef', name: '쉐프 출장', note: '바비큐 · 하몽 카빙 등' },
       { id: 'dj', name: 'DJ · 음향', note: '장비 렌탈 포함' }
