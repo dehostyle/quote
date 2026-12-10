@@ -117,6 +117,9 @@
     merge('B', 21, 'F'); put('B21', 'QUOTATION', F(9, true, GOLD, EN), AL('left', 'bottom')); merge('H', 21, 'I'); put('H21', 'MENU', F(9, true, GOLD, EN), AL('left', 'bottom')); H(21, 16);
     var hr = 22; H(hr, 21);
     [['B', '구분'], ['C', '내용'], ['D', '수량'], ['E', '공급 단가'], ['F', '공급 금액'], ['H', '구분'], ['I', '메뉴']].forEach(function (x) { put(x[0] + hr, x[1], F(9.5, true, CREAM), AL('center'), null, fillOf(CHAR)); });
+    /* 머리글 아래 경계선을 머리글과 같은 색 실선으로 긋는다. 선이 없으면 엑셀은 아래 칸에 바탕색(구분 칸)이 있는 곳만 경계 1픽셀을
+       아래 칸 색으로 칠해, 검정 띠의 아래쪽 끝이 칸마다 1픽셀씩 어긋나 보인다. */
+    var hb = side('thin', CHAR); box('B', 'F', hr, hr, { bottom: hb }); box('H', 'I', hr, hr, { bottom: hb });
 
     /* 행: {g 구분, t 내용, k 종류(calc|pct|svc|consult|blank), q 수량, ul 단위, u 단가(숫자 또는 글자)} — 기존 양식의 항목 순서를 따른다 */
     var L = R.lines, used = {}, rows = [];
